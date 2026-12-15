@@ -1,12 +1,30 @@
-# Arithmetic color cue study · December 11 review
+# Arithmetic color cue study
 
 [Research pilot](https://irisguanx.github.io/Replication-study/pilot.html) · [Palette](https://irisguanx.github.io/Replication-study/pilot.html?preview=cues) · [Participant entry](https://irisguanx.github.io/Replication-study/)
+
+## Current release · pilot-4
+
+Both GitHub Pages entries use 24 Problem Solving (PS) trials and 24 Problem Reconstruction (PR) trials by default. Each task contains three blocks of eight. A numbered schedule now determines task order and the color sequence within each task. Individual items are still sampled and shuffled within blocks. Reusing a number reproduces the assigned orders, but the exact items can change.
+
+| Entry | How to use it | DataPipe at completion |
+|---|---|---|
+| [Pilot setup](https://irisguanx.github.io/Replication-study/pilot.html) | Preview the allocation, change counts or mask duration, and test the flow | Off by default. Opt in only for a pilot upload. |
+| [Participant entry](https://irisguanx.github.io/Replication-study/index.html) | Send the numbered participant link from the schedule. The plain page asks for a number. | Automatic upload to the participant project |
+
+### Quick check for reviewers
+
+Open [Pilot 1](https://irisguanx.github.io/Replication-study/pilot.html?cb=1) and [Pilot 2](https://irisguanx.github.io/Replication-study/pilot.html?cb=2) to compare assignments. For a short walkthrough, set both arithmetic counts to 3 and measured comparisons per contrast to 2. Keep upload unchecked. This gives four practice comparisons, four measured comparisons, and one item per color per arithmetic task.
+
+| Number | Task order | PS blocks | PR blocks |
+|---|---|---|---|
+| 1 | PS → PR | Mono → Low → High | Low → High → Mono |
+| 2 | PR → PS | High → Low → Mono | Mono → High → Low |
 
 For local testing, run `python3 -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:8000/pilot.html. Leave the upload checkbox clear for a local CSV only. The participant page automatically submits to the participant DataPipe project. Pilot uploads use the pilot project. Both pages link to their respective Qualtrics surveys with session_id and study_id. Verify acceptance of the new CSV schema before collection.
 
 ## Counterbalancing
 
-Use [assignments.csv](assignments.csv) in numeric order. Send each person one participant_link. Use pilot_link for testing only. The participant entry without a cb parameter asks for the assigned number. Pilot defaults to 1 and lets the researcher change it. Keep your assignment log private. Numbers are not access tokens or personally identifying IDs. Reuse the same number for a restart and check for duplicate sessions.
+The site does not reserve numbers automatically. Use one shared, private allocation log and issue rows from [assignments.csv](assignments.csv) in numeric order. Never commit participant names or the private log to this public repository. Send each person one participant_link. Use pilot_link for testing only. The participant entry without a cb parameter asks for the assigned number. Pilot defaults to 1 and lets the researcher change it. Keep your assignment log private. Numbers are not access tokens or personally identifying IDs. Reuse the same number for a restart and check for duplicate sessions.
 
 The first 72 assignments cover all 2 × 6 × 6 joint orders. Each consecutive group starting at 1, 7, 13, etc. has three starts per task and all six color permutations for each task. Use new consecutive numbers beyond 72 (e.g. ?cb=73). The balance_slot repeats every 72, while allocation_number remains distinct. Independent assignment logs or gaps and attrition can unbalance completed cases. Track completion separately. Use at least three trials per task to see all conditions. Run `node verify-balance.js` to check the schedule.
 
@@ -28,6 +46,16 @@ The first 72 assignments cover all 2 × 6 × 6 joint orders. Each consecutive gr
 These are proposed targets at nominal a* −22 and b* 18, not measured display output. In both arithmetic tasks, the target green applies to × or ÷ and its adjacent operands. Remaining tokens use baseline green.
 
 ## CSV review
+
+| Export fields | Interpretation |
+|---|---|
+| `schema_version` | Current value is `pilot-4`. |
+| `allocation_number`, `balance_slot` | Number issued by the team and its position in the repeating 72-row schedule. Both are saved on every row. |
+| `session_id`, `study_id` | New identifiers per run. Use the private log to reconcile restarts and participant identity. |
+| `task_order`, `solving_order`, `reconstruction_order` | Actual sequences for this run, separated by `>`. The value `none` denotes monochromatic. |
+| `color_deficiency`, `corrected_vision` | Self-reports recorded on the vision row and joined to trial rows during scoring. |
+| `stimulus`, `response_raw`, `shuffled_tokens` | The presented expression, submitted response and initial tile arrangement for reconstruction. |
+
 
 Keep the raw file. Run `python3 score.py raw.csv analysis.csv` with a fresh destination. A full run contains 93 rows (1 vision, 4 practice, 40 test, 24 solving, 24 reconstruction). The analysis file joins self-reports by session_id, drops vision and practice rows, and retains 88 trials. Reconstruction correct is blank in raw data. Offline scoring compares the full ordered response_raw tokens to stimulus, ignoring whitespace only. Keep raw strings for error coding.
 
