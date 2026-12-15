@@ -95,7 +95,35 @@ function showPilotSetup() {
   });
 }
 
-function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount = null, uploadPilotTest = false, recCount = defaultArithmeticCount, pairCount = 20, allocationNumber = assignedNumber) {
+const pendingKey = "arithmetic-pending-v5-" + participantDataPipeExperimentId;
+
+async function participantAssignment() {
+  // Reuse the order after a same-tab reload. Never retry a POST automatically.
+  const saved = sessionStorage.getItem(pendingKey);
+  if (saved) {
+    const prior = JSON.parse(saved);
+    if (Number.isInteger(prior.condition) && prior.condition >= 0 && prior.condition < 72 &&
+        typeof prior.participantId === "string" && prior.participantId.length === 36) return prior;
+    sessionStorage.removeItem(pendingKey);
+  }
+  const participantId = crypto.randomUUID();
+  const response = await fetch("https://pipe.jspsych.org/api/condition/", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({experimentID: participantDataPipeExperimentId}),
+    signal: AbortSignal.timeout(20000),
+  });
+  const result = await response.json();
+  if (response.status !== 200 || result.error || !Number.isInteger(result.condition) ||
+      result.condition < 0 || result.condition >= 72) {
+    throw new Error(result.error || "Invalid condition response");
+  }
+  const assignment = {participantId, condition: result.condition};
+  sessionStorage.setItem(pendingKey, JSON.stringify(assignment));
+  return assignment;
+}
+
+function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount = null, uploadPilotTest = false, recCount = defaultArithmeticCount, pairCount = 20, allocationNumber = null) {
   const isPilot = pilotQuestionCount !== null;
   const qualtricsSurveyUrl = isPilot ? pilotQualtricsSurveyUrl : participantQualtricsSurveyUrl;
   display.innerHTML = `
@@ -116,7 +144,24 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
       <button class="welcome-start" type="button">Start</button>
     </section>`;
 
-  display.querySelector("button").addEventListener("click", () => {
+  const start = display.querySelector(".welcome-start");
+  start.addEventListener("click", async () => {
+    start.disabled = true;
+    let participantId, condition = null;
+    if (!isPilot) {
+      start.textContent = "Preparing your session…";
+      try {
+        ({participantId, condition} = await participantAssignment());
+        allocationNumber = condition + 1;
+      } catch (error) {
+        console.error("Condition assignment failed", error);
+        display.innerHTML = `<section class="panel" role="alert"><h1>Unable to start</h1>
+          <p>We could not assign your session. Please contact the research team before trying again.</p></section>`;
+        return;
+      }
+    } else {
+      participantId = crypto.randomUUID();
+    }
     display.replaceChildren();
     const dataPipeExperimentId = isPilot ? pilotDataPipeExperimentId : participantDataPipeExperimentId;
     const sessionId = crypto.randomUUID();
@@ -127,6 +172,7 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
     const jsPsych = initJsPsych({
       display_element: display,
       on_finish: () => {
+        if (!isPilot) sessionStorage.removeItem(pendingKey);
         jsPsych.getDisplayElement().innerHTML = `
           <section class="panel">
             <h1>${isPilot ? "Pilot complete" : "Background questionnaire"}</h1>
@@ -140,6 +186,7 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
         if (qualtricsSurveyUrl) {
           const surveyUrl = new URL(qualtricsSurveyUrl);
           surveyUrl.searchParams.set("session_id", sessionId);
+          surveyUrl.searchParams.set("participant_id", participantId);
           surveyUrl.searchParams.set("study_id", studyId);
           const link = document.createElement("a");
           link.href = surveyUrl.href;
@@ -155,7 +202,7 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
           .filterColumns(["session_id", "task", "block", "item_id", "cue", "cue_hex", "baseline_hex", "response_raw", "correct", "rt_ms", "study_id",
             "stimulus", "stimulus_duration_ms", "mask_duration_ms", "shuffled_tokens", "trial_index", "task_order", "solving_order", "reconstruction_order",
             "source_id", "operator_position", "trial_in_task", "phase", "darker_side", "left_hex", "right_hex",
-            "color_deficiency", "corrected_vision", "schema_version", "allocation_number", "balance_slot"]);
+            "color_deficiency", "corrected_vision", "schema_version", "allocation_number", "balance_slot", "participant_id", "assignment_source", "datapipe_condition"]);
 
         const download = document.createElement("a");
         download.textContent = "Download CSV";
@@ -423,7 +470,8 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
       });
     }
     const sequence = task => plans[task].map(items => items[0].cue).join(">");
-    jsPsych.data.addProperties({schema_version: "pilot-4", allocation_number: allocationNumber, balance_slot: allocation.slot, task_order:order.join(">"),
+    jsPsych.data.addProperties({schema_version: "pilot-5", participant_id: participantId,
+      assignment_source: isPilot ? "pilot_manual" : "datapipe", datapipe_condition: condition, allocation_number: allocationNumber, balance_slot: allocation.slot, task_order:order.join(">"),
       solving_order:sequence("solving"), reconstruction_order:sequence("reconstruction")});
 
     class Vision {
@@ -543,17 +591,7 @@ if (new URLSearchParams(location.search).get("preview") === "cues") {
   if (display.dataset.mode === "pilot") {
     showPilotSetup();
   } else {
-    if (assignedNumber) showWelcome();
-    else {
-      display.innerHTML = `<section class="panel"><h1>Arithmetic Study</h1>
-        <form><label for="number">Enter the number provided by the research team</label>
-        <input id="number" type="number" min="1" max="999999999" required>
-        <div><button>Continue</button></div></form></section>`;
-      display.querySelector("form").onsubmit = event => {
-        event.preventDefault();
-        location.search = "?cb=" + display.querySelector("#number").valueAsNumber;
-      };
-    }
+    showWelcome();
   }
 } else {
   display.textContent = "Could not load jsPsych. Check that the vendor folder is next to index.html.";

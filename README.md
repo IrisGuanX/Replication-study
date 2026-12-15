@@ -2,14 +2,14 @@
 
 [Research pilot](https://irisguanx.github.io/Replication-study/pilot.html) · [Palette](https://irisguanx.github.io/Replication-study/pilot.html?preview=cues) · [Participant entry](https://irisguanx.github.io/Replication-study/)
 
-## Current release · pilot-4
+## Current release · pilot-5
 
-Both GitHub Pages entries use 24 Problem Solving (PS) trials and 24 Problem Reconstruction (PR) trials by default. Each task contains three blocks of eight. A numbered schedule now determines task order and the color sequence within each task. Individual items are still sampled and shuffled within blocks. Reusing a number reproduces the assigned orders, but the exact items can change.
+Both GitHub Pages entries use 24 Problem Solving (PS) trials and 24 Problem Reconstruction (PR) trials by default. Each task contains three blocks of eight. DataPipe selects the schedule row that determines task order and the color sequence within each task. Individual items are still sampled and shuffled within blocks. Reusing a number reproduces the assigned orders, but the exact items can change.
 
 | Entry | How to use it | DataPipe at completion |
 |---|---|---|
 | [Pilot setup](https://irisguanx.github.io/Replication-study/pilot.html) | Preview the allocation, change counts or mask duration, and test the flow | Off by default. Opt in only for a pilot upload. |
-| [Participant entry](https://irisguanx.github.io/Replication-study/index.html) | Send the numbered participant link from the schedule. The plain page asks for a number. | Automatic upload to the participant project |
+| [Participant entry](https://irisguanx.github.io/Replication-study/index.html) | Send everyone the same participant URL. Start requests the next condition. | Automatic upload to the participant project |
 
 ### Quick check for reviewers
 
@@ -20,17 +20,21 @@ Open [Pilot 1](https://irisguanx.github.io/Replication-study/pilot.html?cb=1) an
 | 1 | PS → PR | Mono → Low → High | Low → High → Mono |
 | 2 | PR → PS | High → Low → Mono | Mono → High → Low |
 
-For local testing, run `python3 -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:8000/pilot.html. Leave the upload checkbox clear for a local CSV only. The participant page automatically submits to the participant DataPipe project. Pilot uploads use the pilot project. Both pages link to their respective Qualtrics surveys with session_id and study_id. Verify acceptance of the new CSV schema before collection.
+For local testing, run `python3 -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:8000/pilot.html. Leave the upload checkbox clear for a local CSV only. The participant page automatically submits to the participant DataPipe project. Pilot uploads use the pilot project. Both pages link to their respective Qualtrics surveys with participant_id, session_id and study_id. Verify acceptance of the new CSV schema before collection.
 
 ## Counterbalancing
 
-The site does not reserve numbers automatically. Use one shared, private allocation log and issue rows from [assignments.csv](assignments.csv) in numeric order. Never commit participant names or the private log to this public repository. Send each person one participant_link. Use pilot_link for testing only. The participant entry without a cb parameter asks for the assigned number. Pilot defaults to 1 and lets the researcher change it. Keep your assignment log private. Numbers are not access tokens or personally identifying IDs. Reuse the same number for a restart and check for duplicate sessions.
+**Before recruitment** open [DataPipe](https://pipe.jspsych.org/admin), select the participant experiment (not the pilot), enable Condition assignment and set the number of conditions to **72**. Save and verify the setting. Separately check Accept new data, storage, validation and the new CSV fields. The app cannot detect a smaller configured count. Do not change the count mid-study.
 
-The first 72 assignments cover all 2 × 6 × 6 joint orders. Each consecutive group starting at 1, 7, 13, etc. has three starts per task and all six color permutations for each task. Use new consecutive numbers beyond 72 (e.g. ?cb=73). The balance_slot repeats every 72, while allocation_number remains distinct. Independent assignment logs or gaps and attrition can unbalance completed cases. Track completion separately. Use at least three trials per task to see all conditions. Run `node verify-balance.js` to check the schedule.
+Share only https://irisguanx.github.io/Replication-study/ with participants. Opening the welcome page uses no condition. On Start, DataPipe returns 0–71 in a fixed cycle. The app adds 1 to select a row of [assignments.csv](assignments.csv). The participant page ignores cb overrides. Pilot uses manual assignment only, even with uploads enabled.
+
+Each aligned group of six slots (1–6, 7–12, etc.) covers all six block orders for each task, with three PS-first and three PR-first starts. Every full 72-slot cycle covers both task orders crossed with both sets of six block orders. A request consumes a slot even if the person drops out or a network response is lost. Switching assignment off and on does not reset the counter. Monitor counts among completed cases. Never use the participant Start button for routine testing.
+
+Assignment errors stop the run. No random fallback or automatic retry occurs. In the same tab a reload before completion reuses the saved participant ID and slot, restarting the trial flow with a new session ID. Trial progress is not restored. Closing the tab or using another device can produce a fresh assignment. Do not duplicate tabs or reuse unfinished tabs across participants. Use the [official assignment guide](https://pipe.jspsych.org/docs/experiments/conditions) and [API reference](https://pipe.jspsych.org/docs/api). Run `node verify-balance.js` to check the schedule.
 
 ## Protocol and Test TBD decisions
 
-1. Two vision self-reports precede the tasks. The prototype asks them locally. Import vision-qualtrics.txt using Qualtrics advanced TXT import into a draft, configure embedded session_id and study_id, and decide where to administer the questions before removing duplicates. Test TBD · Ishihara source plates, two versus four, permission to display and scoring. No plates or eligibility exclusions are active.
+1. Two vision self-reports precede the tasks. The prototype asks them locally. Import vision-qualtrics.txt using Qualtrics advanced TXT import into a draft, configure embedded participant_id, session_id and study_id, and decide where to administer the questions before removing duplicates. Test TBD · Ishihara source plates, two versus four, permission to display and scoring. No plates or eligibility exclusions are active.
 2. Participants choose the darker 8 using a button or arrow key. Four practice comparisons include feedback. The default test randomly interleaves 20 low and 20 high comparisons, half darker on each side within contrast. Symbols appear for 500 ms, matching reconstruction. RT starts at display onset and responses remain available afterward. No adaptation. Test TBD · trial counts, scoring policy and analysis role.
 3. Solving and reconstruction follow the assigned counterbalanced schedule. Items are randomly ordered within each block. The default participant run uses 24 solving items and 24 reconstruction items (8 per condition, sampled across operator positions). Pilot also defaults to 24 per task, with adjustable counts. Test TBD · final counts, matching to Nick’s original spreadsheet and item rules. The repository solving set is the provisional reference. Each of 45 reconstruction candidates changes all four operands while retaining operator order and cue assignment. Run `python3 verify-items.py` with Node installed to verify all pairs and keys.
 4. The final page offers CSV download and the demographic questionnaire. No survey answers are collected on the experiment site.
@@ -49,9 +53,11 @@ These are proposed targets at nominal a* −22 and b* 18, not measured display o
 
 | Export fields | Interpretation |
 |---|---|
-| `schema_version` | Current value is `pilot-4`. |
-| `allocation_number`, `balance_slot` | Number issued by the team and its position in the repeating 72-row schedule. Both are saved on every row. |
-| `session_id`, `study_id` | New identifiers per run. Use the private log to reconcile restarts and participant identity. |
+| `schema_version` | Current value is `pilot-5`. |
+| `allocation_number`, `balance_slot` | One-based assignment and schedule slot. These repeat across participants. |
+| `participant_id` | Random UUID for the assignment, not a verified identity. |
+| `assignment_source`, `datapipe_condition` | datapipe with the raw zero-based condition, or pilot_manual with a blank condition. |
+| `session_id`, `study_id` | New identifiers per run. |
 | `task_order`, `solving_order`, `reconstruction_order` | Actual sequences for this run, separated by `>`. The value `none` denotes monochromatic. |
 | `color_deficiency`, `corrected_vision` | Self-reports recorded on the vision row and joined to trial rows during scoring. |
 | `stimulus`, `response_raw`, `shuffled_tokens` | The presented expression, submitted response and initial tile arrangement for reconstruction. |
