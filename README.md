@@ -1,74 +1,105 @@
-# Arithmetic color cue study
+# Arithmetic Color-Cue Salience Study
 
-[Research pilot](https://irisguanx.github.io/Replication-study/pilot.html) · [Palette](https://irisguanx.github.io/Replication-study/pilot.html?preview=cues) · [Participant entry](https://irisguanx.github.io/Replication-study/)
+This browser-based jsPsych 8.3.0 pilot examines how visual emphasis on multiplication or division affects **Problem Solving (PS)** and **Problem Reconstruction (PR)**. A brief contrast discrimination task precedes both arithmetic tasks.
 
-## Current release · pilot-5
+## Quick start
 
-Both GitHub Pages entries use 24 Problem Solving (PS) trials and 24 Problem Reconstruction (PR) trials by default. Each task contains three blocks of eight. DataPipe selects the schedule row that determines task order and the color sequence within each task. Individual items are still sampled and shuffled within blocks. Reusing a number reproduces the assigned orders, but the exact items can change.
-
-| Entry | How to use it | DataPipe at completion |
+| Entry | Intended use | Assignment and saving |
 |---|---|---|
-| [Pilot setup](https://irisguanx.github.io/Replication-study/pilot.html) | Preview the allocation, change counts or mask duration, and test the flow | Off by default. Opt in only for a pilot upload. |
-| [Participant entry](https://irisguanx.github.io/Replication-study/index.html) | Send everyone the same participant URL. Start requests the next condition. | Automatic upload to the participant project |
+| [Pilot setup](https://irisguanx.github.io/Replication-study/pilot.html) | Research team and reviewer walkthroughs | Choose a counterbalance number manually. Download a CSV at the end. Upload to the pilot DataPipe project is opt-in and off by default. |
+| [Palette preview](https://irisguanx.github.io/Replication-study/pilot.html?preview=cues) | Compare the three greens on the same expression | Opens a standalone preview. |
+| [Participant study](https://irisguanx.github.io/Replication-study/) | Single shared recruitment URL | **Start** requests a condition from the participant DataPipe project. Completing the tasks automatically attempts an upload to that project. |
 
-### Quick check for reviewers
+For a short walkthrough, open [Pilot 1](https://irisguanx.github.io/Replication-study/pilot.html?cb=1), set **Solving trials** and **Reconstruction trials** to **3**, set **Measured comparisons per contrast** to **2**, and leave the upload checkbox clear. This gives one trial per cue in each arithmetic task, four practice comparisons, and four measured comparisons. [Pilot 2](https://irisguanx.github.io/Replication-study/pilot.html?cb=2) shows a different assignment.
 
-Open [Pilot 1](https://irisguanx.github.io/Replication-study/pilot.html?cb=1) and [Pilot 2](https://irisguanx.github.io/Replication-study/pilot.html?cb=2) to compare assignments. For a short walkthrough, set both arithmetic counts to 3 and measured comparisons per contrast to 2. Keep upload unchecked. This gives four practice comparisons, four measured comparisons, and one item per color per arithmetic task.
-
-| Number | Task order | PS blocks | PR blocks |
+| Pilot number | Task order | PS block order | PR block order |
 |---|---|---|---|
 | 1 | PS → PR | Mono → Low → High | Low → High → Mono |
 | 2 | PR → PS | High → Low → Mono | Mono → High → Low |
 
-For local testing, run `python3 -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:8000/pilot.html. Leave the upload checkbox clear for a local CSV only. The participant page automatically submits to the participant DataPipe project. Pilot uploads use the pilot project. Both pages link to their respective Qualtrics surveys with participant_id, session_id and study_id. Verify acceptance of the new CSV schema before collection.
+To run locally, start a static server from the repository root and open [127.0.0.1:8000/pilot.html](http://127.0.0.1:8000/pilot.html). The local root redirects to the pilot.
 
-## Recruitment target · 100 participants
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
 
-Use the [same participant link](https://irisguanx.github.io/Replication-study/) for everyone. Keep DataPipe at **72 conditions**. The [100-start forecast](plan-100.csv) assumes the first request returns 0 and each participant requests one assignment. After the first 72 starts the schedule repeats slots 1–28. This gives 50 PS-first and 50 PR-first assignments. Each task’s six color orders occur 16 or 17 times each.
+## Experimental procedure
 
-The target is tracked by the research team. There is no automatic cutoff. A planned start is neither an ID nor a completed case. Track unique completed participants and actual order counts in exported data. Prior requests, restarts and attrition can change the observed distribution.
-
-## Counterbalancing
-
-**Before recruitment** open [DataPipe](https://pipe.jspsych.org/admin), select the participant experiment (not the pilot), enable Condition assignment and set the number of conditions to **72**. Save and verify the setting. Separately check Accept new data, storage, validation and the new CSV fields. The app cannot detect a smaller configured count. Do not change the count mid-study.
-
-Share only https://irisguanx.github.io/Replication-study/ with participants. Opening the welcome page uses no condition. On Start, DataPipe returns 0–71 in a fixed cycle. The app adds 1 to select a row of [assignments.csv](assignments.csv). The participant page ignores cb overrides. Pilot uses manual assignment only, even with uploads enabled.
-
-Each aligned group of six slots (1–6, 7–12, etc.) covers all six block orders for each task, with three PS-first and three PR-first starts. Every full 72-slot cycle covers both task orders crossed with both sets of six block orders. A request consumes a slot even if the person drops out or a network response is lost. Switching assignment off and on does not reset the counter. Monitor counts among completed cases. Never use the participant Start button for routine testing.
-
-Assignment errors stop the run. No random fallback or automatic retry occurs. In the same tab a reload before completion reuses the saved participant ID and slot, restarting the trial flow with a new session ID. Trial progress is not restored. Closing the tab or using another device can produce a fresh assignment. Do not duplicate tabs or reuse unfinished tabs across participants. Use the [official assignment guide](https://pipe.jspsych.org/docs/experiments/conditions) and [API reference](https://pipe.jspsych.org/docs/api). Run `node verify-balance.js` to check the schedule.
-
-## Protocol and Test TBD decisions
-
-1. Two vision self-reports precede the tasks. The prototype asks them locally. Import vision-qualtrics.txt using Qualtrics advanced TXT import into a draft, configure embedded participant_id, session_id and study_id, and decide where to administer the questions before removing duplicates. Test TBD · Ishihara source plates, two versus four, permission to display and scoring. No plates or eligibility exclusions are active.
-2. Participants choose the darker 8 using a button or arrow key. Four practice comparisons include feedback. The default test randomly interleaves 20 low and 20 high comparisons, half darker on each side within contrast. Symbols appear for 500 ms, matching reconstruction. RT starts at display onset and responses remain available afterward. No adaptation. Test TBD · trial counts, scoring policy and analysis role.
-3. Solving and reconstruction follow the assigned counterbalanced schedule. Items are randomly ordered within each block. The default participant run uses 24 solving items and 24 reconstruction items (8 per condition, sampled across operator positions). Pilot also defaults to 24 per task, with adjustable counts. Test TBD · final counts, matching to Nick’s original spreadsheet and item rules. The repository solving set is the provisional reference. Each of 45 reconstruction candidates changes all four operands while retaining operator order and cue assignment. Run `python3 verify-items.py` with Node installed to verify all pairs and keys.
-4. The final page offers CSV download and the demographic questionnaire. No survey answers are collected on the experiment site.
-
-## Palette for Avery’s review · Test TBD
-
-| Cue | sRGB | Nominal L* | Nominal ΔE76 |
-|---|---|---:|---:|
-| none | #5A8058 | 50 | 0 |
-| low | #426740 | 40 | 10 |
-| high | #2A4F2A | 30 | 20 |
-
-These are proposed targets at nominal a* −22 and b* 18, not measured display output. In both arithmetic tasks, the target green applies to × or ÷ and its adjacent operands. Remaining tokens use baseline green.
-
-## CSV review
-
-| Export fields | Interpretation |
+| Stage | Default flow |
 |---|---|
-| `schema_version` | Current value is `pilot-5`. |
-| `allocation_number`, `balance_slot` | One-based assignment and schedule slot. These repeat across participants. |
-| `participant_id` | Random UUID for the assignment, not a verified identity. |
-| `assignment_source`, `datapipe_condition` | datapipe with the raw zero-based condition, or pilot_manual with a blank condition. |
-| `session_id`, `study_id` | New identifiers per run. |
-| `task_order`, `solving_order`, `reconstruction_order` | Actual sequences for this run, separated by `>`. The value `none` denotes monochromatic. |
-| `color_deficiency`, `corrected_vision` | Self-reports recorded on the vision row and joined to trial rows during scoring. |
-| `stimulus`, `response_raw`, `shuffled_tokens` | The presented expression, submitted response and initial tile arrangement for reconstruction. |
+| Vision self-report | Two questions ask about known color vision deficiency and normal or corrected-to-normal vision. Both are recorded on a single vision row. |
+| Contrast discrimination | Choose the darker of two green digits, both 8, using the on-screen buttons or arrow keys. Four randomized practice trials give feedback. The 40 measured trials interleave 20 low- and 20 high-contrast trials. Within each contrast, the darker digit appears equally often on each side. Digits are visible for 500 ms and responses remain available after they disappear. Measured trials have no feedback or adaptive adjustment. |
+| Problem Solving | Enter and submit a numerical answer while the expression is visible. The app scores it against the item key. |
+| Problem Reconstruction | Select **Show expression**, view it for 500 ms, then see a blank white mask for 300 ms by default. Rebuild the expression by dragging all seven shuffled tiles into slots and submit the ordered sequence. Exact accuracy is computed offline. |
+| Completion | Download the task CSV and open the appropriate Qualtrics background questionnaire. The questionnaire opens in a new tab. |
 
+Both arithmetic tasks default to **24 trials each**, in **three blocks of eight** with one cue condition per block. The assignment determines task order and each task’s block order. Break screens appear before each block and between the two tasks. The app samples items within each cue condition across the three possible positions of the multiplication or division operator and shuffles the selected items within the block. Reusing an assignment reproduces the order of tasks and cues at the same counts. Item selection, presentation order, and reconstruction tile arrangement can vary.
 
-Keep the raw file. Run `python3 score.py raw.csv analysis.csv` with a fresh destination. A full run contains 93 rows (1 vision, 4 practice, 40 test, 24 solving, 24 reconstruction). The analysis file joins self-reports by session_id, drops vision and practice rows, and retains 88 trials. Reconstruction correct is blank in raw data. Offline scoring compares the full ordered response_raw tokens to stimulus, ignoring whitespace only. Keep raw strings for error coding.
+The pilot allows separate PS and PR counts from 1 to 45, a configurable reconstruction mask (0 skips it), and 2–20 measured comparisons per contrast in increments of two. Counts that do not divide evenly by three give extra trials to the earliest blocks in the assigned sequence. Counts below three use only the first one or two cues.
 
-Use session_id as the run identifier. study_id is also generated per run. No persistent person identifier is assumed. Use task_order, solving_order, reconstruction_order, trial_index (zero-based including intervening screens), block and trial_in_task to recover presentation. item_id identifies each stimulus and source_id links arithmetic pairs. operator_position counts operator slots from 1. Contrast phase distinguishes practice from test. darker_side and left_hex/right_hex identify the displayed pair. rt_ms starts at response availability for reconstruction and at stimulus presentation for solving and discrimination. Analyze reaction times from real sessions only.
+### Stimuli and palette
+
+The [solving bank](arithmetic-items.js) and [reconstruction bank](reconstruction-items.js) contain **45 paired expressions**. Each reconstruction variant changes all four operands while retaining the matched solving expression’s operator sequence and cue condition. `source_id` links the pair. In both tasks, emphasis applies to the multiplication or division operator and its two adjacent operands. All other tokens use the baseline green.
+
+| Condition | Code | sRGB | Nominal L* | Nominal ΔE76 from baseline |
+|---|---|---|---:|---:|
+| Monochromatic | `none` | `#5A8058` | 50 | 0 |
+| Low contrast | `low` | `#426740` | 40 | 10 |
+| High contrast | `high` | `#2A4F2A` | 30 | 20 |
+
+The nominal targets use a* = −22 and b* = 18. Actual display output has yet to be measured.
+
+## Assignment and recruitment
+
+1. In [DataPipe admin](https://pipe.jspsych.org/admin), open the **participant** experiment, enable condition assignment, and set **72 conditions**. Save and verify the setting before recruitment. Also verify data acceptance, storage and CSV validation separately. The app cannot detect a configured count below 72.
+2. Share the same [participant study link](https://irisguanx.github.io/Replication-study/) with everyone. Opening the welcome page requests no condition. On **Start**, DataPipe returns a zero-based condition (0–71). The app adds one and computes the corresponding schedule with [counterbalance.js](counterbalance.js). [assignments.csv](assignments.csv) is the reference table. The participant entry ignores `cb` overrides. Pilot assignments are manual even when pilot uploads are enabled.
+3. Keep the condition count fixed during collection. Each aligned group of six slots contains three PS-first and three PR-first assignments and all six cue orders for each task. The 72-slot cycle crosses both task orders with all six PS and all six PR cue orders.
+
+The [100-start forecast](plan-100.csv) assumes the first condition is 0 and each start requests one new assignment. After 72 starts, slots 1–28 repeat. The forecast gives **50 PS-first and 50 PR-first starts**, with each cue order appearing **16 or 17 times per task**. Recruitment has no automatic cutoff. Track unique completed participants and observed order counts separately. Earlier requests, dropped sessions and fresh starts can change the realized distribution. A condition request can consume a slot even if the run never finishes or the response is lost. Disabling and re-enabling assignment does not reset the DataPipe counter.
+
+If assignment fails, the participant sees an error and the app stops without automatic retry or random assignment. Starting again after a same-tab reload before completion reuses the cached participant ID and condition, but generates new session and study IDs and restarts the experiment. A new tab or device can get a fresh assignment. Use the pilot for routine testing to avoid consuming participant slots. See the [DataPipe assignment guide](https://pipe.jspsych.org/docs/experiments/conditions) and [API reference](https://pipe.jspsych.org/docs/api).
+
+## CSV, DataPipe and Qualtrics
+
+The current CSV schema is **`pilot-5`**. A default complete run exports **93 rows** (1 vision, 4 practice, 40 measured contrast, 24 PS and 24 PR). Instruction, break and setup screens are excluded. The completion page provides a CSV download in both modes. If an upload fails or cannot be confirmed, use **Retry upload** on that page. DataPipe acceptance for deferred delivery is reported separately from confirmation that the file was saved.
+
+Pilot and participant modes use separate DataPipe projects and separate Qualtrics links. Both survey links pass `participant_id`, `session_id` and `study_id` as URL parameters. Configure those names as embedded data in Qualtrics before collecting linked responses. Questionnaire responses are collected in Qualtrics.
+
+| Fields | Meaning |
+|---|---|
+| `session_id`, `study_id`, `participant_id` | Session and study IDs are generated per run. Use `session_id` to link a run to its questionnaire and to join rows within the CSV. The participant ID is an assignment UUID and is not a verified or persistent person ID across fresh assignments. |
+| `assignment_source`, `datapipe_condition`, `allocation_number`, `balance_slot` | Assignment mode, raw DataPipe condition (blank for pilot), one-based allocation number, and wrapped schedule slot (1–72). Allocation numbers and slots can repeat. |
+| `task_order`, `solving_order`, `reconstruction_order` | Task and cue sequences separated by `>`. The value `none` denotes monochromatic. |
+| `item_id`, `source_id`, `operator_position`, `trial_index`, `block`, `trial_in_task` | Item and matched source identifiers, one-based operator position, zero-based jsPsych timeline index (may skip screens), block, and within-task trial number. |
+| `stimulus`, `response_raw`, `shuffled_tokens`, `correct`, `rt_ms` | Presented stimulus, submitted answer, initial reconstruction tile order, accuracy and reaction time. The raw reconstruction accuracy cell is blank. |
+| `phase`, `darker_side`, `left_hex`, `right_hex` | Contrast practice/test indicator, side with the darker digit and the colors shown. |
+| `cue`, `cue_hex`, `baseline_hex`, `stimulus_duration_ms`, `mask_duration_ms` | Cue code, displayed colors and timing settings where applicable. |
+| `color_deficiency`, `corrected_vision` | Vision self-reports stored on the vision row. |
+
+RT runs from the displayed expression to submission in PS, from appearance of the response tiles to submission in PR, and from stimulus onset to the left/right choice in contrast discrimination. These timing windows differ by task.
+
+Preserve the raw export and run the scorer with a new destination filename:
+
+```sh
+python3 score.py raw.csv analysis.csv
+```
+
+The scorer joins vision responses by `session_id`, drops vision and contrast practice rows, and marks reconstruction correct only when the entire ordered token sequence matches the original expression after whitespace splitting. A complete default session yields **88 analysis rows**. Use the raw stimulus, response and tile order for later error coding.
+
+## Repository checks
+
+Run from the repository root. Python 3 and Node.js are required for the item verification.
+
+```sh
+node verify-balance.js
+python3 verify-items.py
+```
+
+The balance check verifies the 72-slot schedule and the 100-start forecast. The item check verifies the 45 aligned pairs, the 90 distinct expressions, and their answer keys. Both entry pages load the bundled jsPsych library from `vendor/`. The task implementation, styles and scoring are in [experiment.js](experiment.js), [style.css](style.css) and [score.py](score.py).
+
+## Decisions before participant collection
+
+- Confirm the green palette, measured contrast trial count, and how discrimination will be scored and used in analysis. The pilot applies no automatic exclusion threshold.
+- Confirm the final arithmetic trial counts and reconcile the provisional solving bank against Nick’s original spreadsheet and item rules.
+- Decide whether to keep vision questions in the experiment or move them into Qualtrics. [vision-qualtrics.txt](vision-qualtrics.txt) is an Advanced TXT import draft. Ishihara plates are pending a choice of source, permission, plate count (two or four), and scoring. Plate-based eligibility screening is not implemented.
+- Verify the participant DataPipe configuration and the Qualtrics identifier linkage before sharing the recruitment URL.
