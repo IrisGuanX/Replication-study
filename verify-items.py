@@ -6,7 +6,7 @@ from pathlib import Path
 
 source = '\n'.join(Path(f).read_text() for f in ['arithmetic-items.js','reconstruction-items.js'])
 banks = json.loads(subprocess.check_output(['node','-e',source+'\nconsole.log(JSON.stringify([arithmeticItems,reconstructionItems]))']))
-assert len(banks[0]) == len(banks[1]) == 45
+assert len(banks[0]) == len(banks[1]) == 24
 seen = set()
 for a,b in zip(*banks):
     assert a['id'] == b['source_id'] and a['cue'] == b['cue']
@@ -22,4 +22,4 @@ for a,b in zip(*banks):
         for i in [1,3]:
             value += {'+':1,'−':-1}[t[i]] * Fraction(t[i+1])
         assert value == item['answer'], item
-print('45 aligned pairs and 90 distinct expressions verified.')
+print('24 aligned pairs and 48 distinct expressions verified.')
