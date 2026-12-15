@@ -21,7 +21,7 @@ function renderStimulus(item) {
   }).join(" ")}</div>`;
 }
 
-function showVisionPreview() {
+function showVisionPreview(onContinue) {
   display.innerHTML = `
     <section class="panel">
       <h1>Color vision screening example</h1>
@@ -35,8 +35,15 @@ function showVisionPreview() {
         <button type="button" id="vision-example-skip">I don’t see a number</button>
       </form>
       <p role="status"></p>
-      <a href="${display.dataset.mode === "pilot" ? "./pilot.html" : "./index.html"}">Back to study</a>
+      ${onContinue
+        ? '<button type="button" id="vision-example-continue">Continue to study</button>'
+        : `<a href="${display.dataset.mode === "pilot" ? "./pilot.html" : "./index.html"}">Back to study</a>`}
     </section>`;
+
+  if (onContinue) {
+    const next = display.querySelector("#vision-example-continue");
+    next.addEventListener("click", () => onContinue(next), { once: true });
+  }
 
   const canvas = display.querySelector("canvas");
   const ctx = canvas.getContext("2d");
@@ -185,21 +192,22 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
       <section class="welcome-flow" aria-labelledby="welcome-flow-heading">
         <h2 id="welcome-flow-heading">What to expect</h2>
         <ol>
-          <li><strong>Vision and contrast</strong> <span>Answer two vision questions, then choose the darker of two digits.</span></li>
+          <li><strong>Vision and contrast</strong> <span>Try a color vision example, answer two vision questions, then choose the darker of two digits.</span></li>
           <li><strong>Arithmetic tasks</strong> <span>Solve problems and reconstruct expressions in your assigned task order.</span></li>
           <li><strong>Background questionnaire</strong> <span>Finish with a short Qualtrics questionnaire about your background and math coursework.</span></li>
         </ol>
       </section>
       <button class="welcome-start" type="button">Start</button>
-      <p><a href="?preview=vision">Try the color vision example</a></p>
     </section>`;
 
   const start = display.querySelector(".welcome-start");
-  start.addEventListener("click", async () => {
-    start.disabled = true;
+  start.addEventListener("click", () => showVisionPreview(beginStudy), { once: true });
+
+  async function beginStudy(next) {
+    next.disabled = true;
     let participantId, condition = null;
     if (!isPilot) {
-      start.textContent = "Preparing your session…";
+      next.textContent = "Preparing your session…";
       try {
         ({participantId, condition} = await participantAssignment());
         allocationNumber = condition + 1;
@@ -628,7 +636,7 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
       ...comparisons(2, "practice"), screen("Ready for the comparisons?", "Choose the darker 8 as quickly and accurately as you can. There will be no feedback.", "Start comparisons"),
       ...comparisons(pairCount, "test"), tasks[order[0]], shortBreak, tasks[order[1]]];
     jsPsych.run(timeline);
-  }, { once: true });
+  }
 }
 
 const isLocalPreviewRoot = ["127.0.0.1", "localhost", "[::1]"].includes(location.hostname)
