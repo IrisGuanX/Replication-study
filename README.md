@@ -22,6 +22,12 @@ Open [Pilot 1](https://irisguanx.github.io/Replication-study/pilot.html?cb=1) an
 
 For local testing, run `python3 -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:8000/pilot.html. Leave the upload checkbox clear for a local CSV only. The participant page automatically submits to the participant DataPipe project. Pilot uploads use the pilot project. Both pages link to their respective Qualtrics surveys with participant_id, session_id and study_id. Verify acceptance of the new CSV schema before collection.
 
+## Recruitment target · 100 participants
+
+Use the [same participant link](https://irisguanx.github.io/Replication-study/) for everyone. Keep DataPipe at **72 conditions**. The [100-start forecast](plan-100.csv) assumes the first request returns 0 and each participant requests one assignment. After the first 72 starts the schedule repeats slots 1–28. This gives 50 PS-first and 50 PR-first assignments. Each task’s six color orders occur 16 or 17 times each.
+
+The target is tracked by the research team. There is no automatic cutoff. A planned start is neither an ID nor a completed case. Track unique completed participants and actual order counts in exported data. Prior requests, restarts and attrition can change the observed distribution.
+
 ## Counterbalancing
 
 **Before recruitment** open [DataPipe](https://pipe.jspsych.org/admin), select the participant experiment (not the pilot), enable Condition assignment and set the number of conditions to **72**. Save and verify the setting. Separately check Accept new data, storage, validation and the new CSV fields. The app cannot detect a smaller configured count. Do not change the count mid-study.
