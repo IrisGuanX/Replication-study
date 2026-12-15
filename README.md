@@ -52,7 +52,7 @@ The interactive example uses a made-up dot plate and provides practice feedback 
 
 ### Stimuli and palette
 
-The [solving bank](arithmetic-items.js) and [reconstruction bank](reconstruction-items.js) contain **45 paired expressions**. Each reconstruction variant changes all four operands while retaining the matched solving expression’s operator sequence and cue condition. `source_id` links the pair. In both tasks, emphasis applies to the multiplication or division operator and its two adjacent operands. All other tokens use the baseline green.
+The current prototype stores **45 candidate expressions per task** in the [solving bank](arithmetic-items.js) and [reconstruction bank](reconstruction-items.js), for 45 matched pairs. A default run samples **24 expressions per task** from these banks. Each reconstruction variant changes all four operands while retaining the matched solving expression’s operator sequence and cue condition. `source_id` links the pair. In both tasks, emphasis applies to the multiplication or division operator and its two adjacent operands. All other tokens use the baseline green.
 
 | Condition | Code | sRGB | Nominal L* | Nominal ΔE76 from baseline |
 |---|---|---|---:|---:|
