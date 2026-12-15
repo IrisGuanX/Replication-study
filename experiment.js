@@ -21,6 +21,54 @@ function renderStimulus(item) {
   }).join(" ")}</div>`;
 }
 
+function showVisionPreview() {
+  display.innerHTML = `
+    <section class="panel">
+      <h1>Color vision screening example</h1>
+      <p>This demonstration uses a made-up plate. It does not assess color vision or save your answer.</p>
+      <canvas width="300" height="300" style="max-width:100%; height:auto"
+        role="img" aria-label="A number formed by colored dots inside a circle"></canvas>
+      <form>
+        <label for="vision-example-answer">What number do you see in the circle of colored dots?</label>
+        <input id="vision-example-answer" type="text" inputmode="numeric" autocomplete="off" required>
+        <button type="submit">Check answer</button>
+        <button type="button" id="vision-example-skip">I don’t see a number</button>
+      </form>
+      <p role="status"></p>
+      <a href="${display.dataset.mode === "pilot" ? "./pilot.html" : "./index.html"}">Back to study</a>
+    </section>`;
+
+  const canvas = display.querySelector("canvas");
+  const ctx = canvas.getContext("2d");
+  const digit = ["01110", "11011", "11011", "01110", "11011", "11011", "01110"];
+  const background = ["#638155", "#7c945f", "#91a46d"];
+  const foreground = ["#b86246", "#cd7858", "#df9169"];
+  for (let row = 0; row < 25; row++) {
+    for (let column = 0; column < 25; column++) {
+      if (Math.hypot(row - 12, column - 12) > 12) continue;
+      const digitRow = Math.floor((row - 5) / 2);
+      const digitColumn = Math.floor((column - 7) / 2);
+      const palette = digit[digitRow]?.[digitColumn] === "1" ? foreground : background;
+      ctx.fillStyle = palette[(row * 7 + column * 11) % palette.length];
+      ctx.beginPath();
+      ctx.arc(18 + column * 11, 18 + row * 11, 4 + ((row + column) % 3) * 0.45, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+  }
+
+  const answer = display.querySelector("#vision-example-answer");
+  const status = display.querySelector('[role="status"]');
+  display.querySelector("form").addEventListener("submit", event => {
+    event.preventDefault();
+    status.textContent = answer.value.trim() === "8"
+      ? "The example number is 8. This is practice only."
+      : "This example plate contains an 8.";
+  });
+  display.querySelector("#vision-example-skip").addEventListener("click", () => {
+    status.textContent = "This example plate contains an 8.";
+  });
+}
+
 function showCuePreview() {
   const expression = arithmeticItems[0].expression;
   display.innerHTML = `
@@ -63,6 +111,7 @@ function showPilotSetup() {
           <p>Full run · ${defaultArithmeticCount} solving and ${defaultArithmeticCount} reconstruction trials. Confirm counts, source items, green palette and contrast scoring. No exclusion threshold is applied.</p>
           <p>Ishihara plates (2 or 4) and scoring await review. Vision questions are currently asked here pending Qualtrics setup.</p>
           <a href="?preview=cues" target="_blank">Compare the three greens</a>
+          <p><a href="?preview=vision">Try the color vision example</a></p>
         </details>
         <label class="pilot-upload-option">
           <input id="pilot-test-upload" type="checkbox">
@@ -142,6 +191,7 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
         </ol>
       </section>
       <button class="welcome-start" type="button">Start</button>
+      <p><a href="?preview=vision">Try the color vision example</a></p>
     </section>`;
 
   const start = display.querySelector(".welcome-start");
@@ -583,7 +633,10 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
 
 const isLocalPreviewRoot = ["127.0.0.1", "localhost", "[::1]"].includes(location.hostname)
   && location.pathname === "/";
-if (new URLSearchParams(location.search).get("preview") === "cues") {
+const previewMode = new URLSearchParams(location.search).get("preview");
+if (previewMode === "vision") {
+  showVisionPreview();
+} else if (previewMode === "cues") {
   showCuePreview();
 } else if (isLocalPreviewRoot) {
   location.replace("./pilot.html");
