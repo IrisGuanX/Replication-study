@@ -207,3 +207,13 @@ button:disabled { opacity: .5; cursor: default; }
   cursor: grab;
   user-select: none;
 }
+
+.vision select {font: inherit; padding: .45rem; max-width: 100%; margin-bottom: 1rem;}
+details {text-align:left; padding: .85rem; background:#f3f6fa; border-radius:.55rem; font-size:.88rem;}
+summary {cursor:pointer; font-weight:600; color:#164b77;}
+.contrast h1 {font-size:clamp(1.15rem,4vw,1.5rem); margin:.65rem 0;}
+.contrast small, .contrast p {color:#4c6172; font-size:.9rem;}
+.choices {display:grid; grid-template-columns:1fr 1fr; gap:1rem;}
+.choices button {background:white; color:#162637; opacity:1; margin:0; padding:.75rem 0;}
+.choices span {display:block; font:400 clamp(5rem,19vw,9rem)/1.45 Arial,sans-serif;}
+.contrast p {min-height:2.8em; margin:.6rem 0 0;}

@@ -1,0 +1,19 @@
+[[AdvancedFormat]]
+[[Block:Vision]]
+[[Question:MC:SingleAnswer]]
+[[ID:color_deficiency]]
+Do you have a known color vision deficiency?
+[[Choices]]
+Yes
+No
+Unsure
+Prefer not to answer
+
+[[Question:MC:SingleAnswer]]
+[[ID:corrected_vision]]
+Is your vision normal or corrected to normal with glasses or contact lenses?
+[[Choices]]
+Yes
+No
+Unsure
+Prefer not to answer

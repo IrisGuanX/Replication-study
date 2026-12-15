@@ -1,6 +1,6 @@
 "use strict";
 
-// Both tasks use these same items and color assignments.
+// Solving bank. Reconstruction uses paired variants.
 const arithmeticItems = [
   { id: "arith-01", expression: "3 × 7 − 5 + 2", cue: "none", answer: 18 },
   { id: "arith-02", expression: "4 ÷ 2 − 1 + 5", cue: "none", answer: 6 },

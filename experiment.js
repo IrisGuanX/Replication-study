@@ -8,8 +8,8 @@ const participantQualtricsSurveyUrl = "https://ufl.qualtrics.com/jfe/form/SV_bK2
 const pilotDataPipeExperimentId = "sQimqRH0tVMX";
 const participantDataPipeExperimentId = "XBFqga2QiGOe";
 // Pre-registration, Table 1: vary only the green channel.
-const cueColors = { none: "#008800", low: "#006600", high: "#003300" };
-const cueLabels = { none: "No cue", low: "Low contrast", high: "High contrast" };
+const cueColors = { none: "#5A8058", low: "#426740", high: "#2A4F2A" };
+const cueLabels = { none: "Monochromatic", low: "Low contrast", high: "High contrast" };
 
 function renderStimulus(item) {
   const tokens = item.expression.split(" ");
@@ -31,7 +31,7 @@ function showCuePreview() {
           ${renderStimulus({ expression, cue })}
         </figure>
       `).join("")}
-      <a href="./index.html">Open experiment</a>
+      <a href="./pilot.html">Open experiment</a>
     </section>`;
 }
 
@@ -44,9 +44,19 @@ function showPilotSetup() {
         <label for="mask-duration">Visual mask duration (ms)</label>
         <input id="mask-duration" type="number" min="0" max="2147483647"
                step="1" value="${defaultMaskDurationMs}" required>
-        <label for="pilot-question-count">Questions per task</label>
+        <label for="pilot-question-count">Solving trials</label>
         <input id="pilot-question-count" type="number" min="1" max="${arithmeticItems.length}"
                step="1" value="3" required>
+        <label for="rec-count">Reconstruction trials</label>
+        <input id="rec-count" type="number" min="1" max="45" value="3" required>
+        <label for="pairs">Measured comparisons per contrast</label>
+        <input id="pairs" type="number" min="2" max="20" step="2" value="20" required>
+        <p>Four practice comparisons come first.</p>
+        <details><summary>Test TBD · Review notes</summary>
+          <p>Full run · 45 solving and 24 reconstruction trials. Confirm counts, source items, green palette and contrast scoring. No exclusion threshold is applied.</p>
+          <p>Ishihara plates (2 or 4) and scoring await review. Vision questions are currently asked here pending Qualtrics setup.</p>
+          <a href="?preview=cues" target="_blank">Compare the three greens</a>
+        </details>
         <label class="pilot-upload-option">
           <input id="pilot-test-upload" type="checkbox">
           Upload this test run to DataPipe
@@ -61,11 +71,13 @@ function showPilotSetup() {
       display.querySelector("#mask-duration").valueAsNumber,
       display.querySelector("#pilot-question-count").valueAsNumber,
       display.querySelector("#pilot-test-upload").checked,
+      display.querySelector("#rec-count").valueAsNumber,
+      display.querySelector("#pairs").valueAsNumber,
     );
   });
 }
 
-function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount = null, uploadPilotTest = false) {
+function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount = null, uploadPilotTest = false, recCount = 24, pairCount = 20) {
   const isPilot = pilotQuestionCount !== null;
   const qualtricsSurveyUrl = isPilot ? pilotQualtricsSurveyUrl : participantQualtricsSurveyUrl;
   display.innerHTML = `
@@ -78,9 +90,8 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
       <section class="welcome-flow" aria-labelledby="welcome-flow-heading">
         <h2 id="welcome-flow-heading">What to expect</h2>
         <ol>
-          <li><strong>Color vision screening</strong> <span>Complete a red–green color vision check.</span></li>
-          <li><strong>Problem Reconstruction</strong> <span>View an expression briefly, then recreate it by arranging tiles.</span></li>
-          <li><strong>Problem Solving</strong> <span>Solve arithmetic expressions and enter your answers.</span></li>
+          <li><strong>Vision and contrast</strong> <span>Answer two vision questions, then choose the darker of two digits.</span></li>
+          <li><strong>Arithmetic tasks</strong> <span>Solve problems and reconstruct expressions in a randomly assigned task order.</span></li>
           <li><strong>Background questionnaire</strong> <span>Finish with a short Qualtrics questionnaire about your background and math coursework.</span></li>
         </ol>
       </section>
@@ -124,8 +135,15 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
         const results = jsPsych.data.get()
           .filterCustom((row) => row.task)
           .filterColumns(["session_id", "task", "block", "item_id", "cue", "cue_hex", "baseline_hex", "response_raw", "correct", "rt_ms", "study_id",
-            "stimulus", "stimulus_duration_ms", "mask_duration_ms", "shuffled_tokens"]);
+            "stimulus", "stimulus_duration_ms", "mask_duration_ms", "shuffled_tokens", "trial_index", "task_order", "solving_order", "reconstruction_order",
+            "source_id", "operator_position", "trial_in_task", "phase", "darker_side", "left_hex", "right_hex",
+            "color_deficiency", "corrected_vision", "schema_version"]);
 
+        const download = document.createElement("a");
+        download.textContent = "Download CSV";
+        download.href = URL.createObjectURL(new Blob([results.csv()], {type:"text/csv;charset=utf-8"}));
+        download.download = csvFilename;
+        finish.querySelector(".panel").append(download);
         const uploadStatus = finish.querySelector("#upload-status");
         const retry = finish.querySelector("#retry-upload");
         if (isPilot && !uploadPilotTest) {
@@ -258,12 +276,15 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
             jsPsych.finishTrial({
               task: "reconstruction",
               block: item.block,
+              source_id: item.source_id || item.id,
+              operator_position: item.expression.split(" ").findIndex(x => "×÷".includes(x)) / 2 + 0.5,
+              trial_in_task: item.number,
               item_id: item.id,
               cue: item.cue,
               cue_hex: cueColors[item.cue],
               baseline_hex: cueColors.none,
               response_raw: rawResponse,
-              correct: rawResponse === stimulus,
+              // Exact match is calculated offline from the submitted tokens.
               rt_ms: Math.round(rtMs),
               stimulus,
               stimulus_duration_ms: stimulusDurationMs,
@@ -282,7 +303,7 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
 
         element.innerHTML = `
           <section class="panel">
-            <p class="question-progress">Question ${questionNumber} of ${pilotQuestionCount ?? arithmeticItems.length}</p>
+            <p class="question-progress">Question ${questionNumber} of ${recCount}</p>
             <h1>Ready for the next expression?</h1>
             <button type="button">Show expression</button>
           </section>`;
@@ -347,6 +368,9 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
           jsPsych.finishTrial({
             task: "solving",
             block: item.block,
+              source_id: item.source_id || item.id,
+              operator_position: item.expression.split(" ").findIndex(x => "×÷".includes(x)) / 2 + 0.5,
+              trial_in_task: item.number,
             item_id: item.id,
             cue: item.cue,
             cue_hex: cueColors[item.cue],
@@ -363,56 +387,104 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
     const screen = (heading, message, button = "Continue", steps) => ({
       type: ContinuePlugin, data: { heading, message, button, steps },
     });
-    const colorVisionScreening = screen(
-      "Color vision screening",
-      "The red–green color vision screening is not included in this pilot. Select Continue pilot to proceed to the arithmetic tasks.",
-      "Continue pilot",
-    );
-    const fullBlocks = [[], [], []];
-    const cueOrder = jsPsych.randomization.shuffle(Object.keys(cueColors));
-    const positionOrder = jsPsych.randomization.shuffle([1, 3, 5]);
-    for (const [cueIndex, cue] of cueOrder.entries()) {
-      for (const [positionIndex, position] of positionOrder.entries()) {
-        const items = arithmeticItems.filter((item) => {
-          const operator = item.expression.split(" ")[position];
-          return item.cue === cue && (operator === "×" || operator === "÷");
-        });
-        jsPsych.randomization.shuffle(items).forEach((item, index) => {
-          const blockIndex = (cueIndex + positionIndex + index) % fullBlocks.length;
-          fullBlocks[blockIndex].push({ ...item, block: blockIndex + 1 });
+    const shuffle = xs => jsPsych.randomization.shuffle([...xs]);
+    const order = shuffle(["solving", "reconstruction"]);
+    const plans = {};
+    for (const task of order) {
+      const solving = task === "solving";
+      const bank = solving ? arithmeticItems : reconstructionItems;
+      const count = solving ? pilotQuestionCount ?? bank.length : recCount;
+      let number = 0;
+      plans[task] = shuffle(Object.keys(cueColors)).slice(0, count).map((cue, i) => {
+        const size = Math.floor(count / 3) + Number(i < count % 3);
+        const groups = shuffle([1,3,5]).map(pos => shuffle(bank.filter(x =>
+          x.cue === cue && ["×","÷"].includes(x.expression.split(" ")[pos]))));
+        const subset = Array.from({length:size}, (_, k) => groups[k % 3].pop());
+        return shuffle(subset).map(item => ({...item, block:i+1, number:++number}));
+      });
+    }
+    const sequence = task => plans[task].map(items => items[0].cue).join(">");
+    jsPsych.data.addProperties({schema_version: "pilot-3", task_order:order.join(">"),
+      solving_order:sequence("solving"), reconstruction_order:sequence("reconstruction")});
+
+    class Vision {
+      static info = {name:"vision-report", version:"1.0.0", parameters:{}};
+      trial(el) {
+        const question = (name, title) => `<label for="${name}">${title}</label>
+          <select id="${name}" name="${name}" required><option value="">Select a response</option>
+          <option>Yes</option><option>No</option><option>Unsure</option><option>Prefer not to answer</option></select>`;
+        el.innerHTML = `<section class="panel vision"><h1>About your vision</h1><form>
+          ${question("color_deficiency","Do you have a known color vision deficiency?")}
+          ${question("corrected_vision","Is your vision normal or corrected to normal with glasses or contact lenses?")}
+          <button>Continue</button></form></section>`;
+        el.querySelector("form").onsubmit = e => {
+          e.preventDefault();
+          jsPsych.finishTrial({task:"vision", ...Object.fromEntries(new FormData(e.target))});
+        };
+      }
+    }
+
+    class Contrast {
+      static info = {name:"contrast", version:"1.0.0", parameters:{item:{type:jsPsychModule.ParameterType.OBJECT}}};
+      trial(el, {item}) {
+        const {phase, cue, darker_side, trial_in_task, total} = item;
+        const color = side => side === darker_side ? cueColors[cue] : cueColors.none;
+        el.innerHTML = `<section class="panel contrast">
+          <small>${phase === "practice" ? "Practice" : "Comparison"} · ${trial_in_task} of ${total}</small>
+          <h1>Which symbol is darker?</h1>
+          <div class="choices">${["Left","Right"].map(side => `<button disabled data-side="${side}">
+          <span aria-hidden="true" style="color:${color(side)}">8</span>${side}</button>`).join("")}</div>
+          <p role="status">Use the left or right arrow key, or click a side.</p></section>`;
+        const buttons = [...el.querySelectorAll("button")];
+        const hide = () => el.querySelectorAll("span").forEach(x => x.style.visibility = "hidden");
+        let answer, rt, start, expired = false;
+        function finish() {
+          const correct = answer === darker_side;
+          const done = () => jsPsych.finishTrial({task:"contrast", phase, cue, darker_side,
+            item_id:phase+"-"+trial_in_task, trial_in_task, response_raw:answer, correct, rt_ms:rt,
+            stimulus:"8 8", stimulus_duration_ms:stimulusDurationMs, cue_hex:cueColors[cue],
+            baseline_hex:cueColors.none, left_hex:color("Left"), right_hex:color("Right")});
+          if (phase === "practice") {
+            el.querySelector("p").textContent = correct ? "Correct" : "The darker digit was on the " + darker_side.toLowerCase() + ".";
+          } else el.querySelector("p").textContent = "";
+          jsPsych.pluginAPI.setTimeout(done, phase === "practice" ? 750 : 300);
+        }
+        function choose(side) {
+          if (answer) return;
+          answer = side;
+          rt = Math.round(performance.now()-start);
+          document.removeEventListener("keydown", key);
+          buttons.forEach(b => b.disabled = true);
+          if (expired) finish();
+        }
+        function key(e) {
+          if (!e.repeat && ["ArrowLeft","ArrowRight"].includes(e.key)) {
+            e.preventDefault();
+            choose(e.key.slice(5));
+          }
+        }
+        requestAnimationFrame(() => {
+          start = performance.now();
+          document.addEventListener("keydown",key);
+          buttons.forEach(b => { b.disabled = false; b.onclick = () => choose(b.dataset.side); });
+          jsPsych.pluginAPI.setTimeout(() => { hide(); expired = true; if (answer) finish(); }, stimulusDurationMs);
         });
       }
     }
-    const questionCount = pilotQuestionCount ?? arithmeticItems.length;
-    const blocks = [];
-    let remainingQuestions = questionCount;
-    for (const items of fullBlocks) {
-      if (remainingQuestions === 0) break;
-      const count = Math.min(remainingQuestions, items.length);
-      if (count === items.length) {
-        blocks.push(items);
-      } else {
-        const byCue = cueOrder.map((cue) => jsPsych.randomization.shuffle(items.filter((item) => item.cue === cue)));
-        blocks.push(Array.from({ length: count }, (_, index) => byCue[index % byCue.length][Math.floor(index / byCue.length)]));
-      }
-      remainingQuestions -= count;
+    function comparisons(n, phase) {
+      const pairs = ["low","high"].flatMap(cue => Array.from({length:n}, (_,i) =>
+        ({cue, darker_side:i%2 ? "Left" : "Right"})));
+      return shuffle(pairs).map((pair,i) => ({type:Contrast, item:{...pair, phase, trial_in_task:i+1, total:pairs.length}}));
     }
-    const taskBlocks = (heading, type) => blocks.flatMap((items, index) => [
-      screen(
-        heading,
-        `Block ${index + 1} of ${blocks.length} · ${items.length} ${items.length === 1 ? "question" : "questions"}. ${index > 0 ? "You may take a short break here. " : ""}Select Start block when you are ready.`,
-        "Start block",
-      ),
-      {
-        timeline: [{ type, item: jsPsych.timelineVariable("item") }],
-        timeline_variables: items.map((item) => ({ item })),
-        randomize_order: true,
-      },
+    const taskBlocks = (task, type) => plans[task].flatMap((items, i) => [
+      screen(task === "solving" ? "Problem Solving" : "Problem Reconstruction",
+        `Block ${i+1} of ${plans[task].length} · ${items.length} trial(s). Take a break if needed.`, "Start block"),
+      ...items.map(item => ({type, item})),
     ]);
-    const taskLength = `You will complete ${questionCount} ${questionCount === 1 ? "question" : "questions"} in ${blocks.length} ${blocks.length === 1 ? "block" : "blocks"}.`;
+    const taskLength = task => `You will complete ${plans[task].flat().length} trials across ${plans[task].length} block(s).`;
     const reconstruction = {
       timeline: [
-        screen("Problem Reconstruction", taskLength, "Continue", [
+        screen("Problem Reconstruction", taskLength("reconstruction"), "Continue", [
           {
             title: "View the expression",
             detail: `Select <strong>Show expression</strong> when you’re ready. The expression will appear briefly${maskDurationMs > 0 ? ", followed by a visual mask" : ""}.`,
@@ -420,20 +492,24 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
           { title: "Recreate what you saw", detail: "Drag the number and symbol tiles into the slots from left to right, in the original order." },
           { title: "Check and submit", detail: "You can rearrange the tiles before selecting <strong>Submit</strong>. Fill all seven slots to continue." },
         ]),
-        ...taskBlocks("Problem Reconstruction", ReconstructionPlugin),
+        ...taskBlocks("reconstruction", ReconstructionPlugin),
       ],
     };
-    const shortBreak = screen("Short break", "You have completed Problem Reconstruction. Take a short break and select Continue when you are ready to begin Problem Solving.");
+    const shortBreak = screen("Short break", "One arithmetic task is complete. Take a break, then select Continue for the next task.");
     const solving = {
       timeline: [
-        screen("Problem Solving", taskLength, "Continue", [
+        screen("Problem Solving", taskLength("solving"), "Continue", [
           { title: "Solve the problem", detail: "Work as quickly and accurately as you can." },
           { title: "Enter your answer", detail: "Type your final numerical answer and select <strong>Submit</strong>." },
         ]),
-        ...taskBlocks("Problem Solving", SolvingPlugin),
+        ...taskBlocks("solving", SolvingPlugin),
       ],
     };
-    const timeline = [colorVisionScreening, reconstruction, shortBreak, solving];
+    const tasks = { solving, reconstruction };
+    const timeline = [{type: Vision}, screen("Which symbol is darker?",
+      "Two green 8s will appear for half a second. Select Left or Right, or use the arrow keys. You’ll get feedback on four practice trials. Then complete " + pairCount * 2 + " comparisons.", "Start practice"),
+      ...comparisons(2, "practice"), screen("Ready for the comparisons?", "Choose the darker 8 as quickly and accurately as you can. There will be no feedback.", "Start comparisons"),
+      ...comparisons(pairCount, "test"), tasks[order[0]], shortBreak, tasks[order[1]]];
     jsPsych.run(timeline);
   }, { once: true });
 }
