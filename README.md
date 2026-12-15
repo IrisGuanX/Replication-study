@@ -1,6 +1,6 @@
 # Arithmetic Color-Cue Salience Study
 
-This browser-based jsPsych 8.3.0 pilot examines how visual emphasis on multiplication or division affects **Problem Solving (PS)** and **Problem Reconstruction (PR)**. A brief contrast discrimination task precedes both arithmetic tasks.
+This browser-based jsPsych 8.3.0 pilot examines how visual emphasis on multiplication or division affects **Problem Solving (PS)** and **Problem Reconstruction (PR)**. A brief color blindness test example precedes both arithmetic tasks.
 
 ## Quick start
 
