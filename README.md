@@ -10,7 +10,7 @@ This browser-based jsPsych 8.3.0 pilot examines how visual emphasis on multiplic
 | [Palette preview](https://irisguanx.github.io/Replication-study/pilot.html?preview=cues) | Compare the three greens on the same expression | Opens a standalone preview. |
 | [Participant study](https://irisguanx.github.io/Replication-study/) | Single shared recruitment URL | **Continue to study** on the color vision example requests a condition from the participant DataPipe project. Completing the tasks automatically attempts an upload to that project. |
 
-For a short walkthrough, open [Pilot 1](https://irisguanx.github.io/Replication-study/pilot.html?cb=1), set **Solving trials** and **Reconstruction trials** to **3**, set **Measured comparisons per contrast** to **2**, and leave the upload checkbox clear. This gives one trial per cue in each arithmetic task, four practice comparisons, and four measured comparisons. [Pilot 2](https://irisguanx.github.io/Replication-study/pilot.html?cb=2) shows a different assignment.
+For a short walkthrough, open [Pilot 1](https://irisguanx.github.io/Replication-study/pilot.html?cb=1), set **Solving trials** and **Reconstruction trials** to **3** and leave the upload checkbox clear. This gives one trial per cue in each arithmetic task, and four contrast comparisons. [Pilot 2](https://irisguanx.github.io/Replication-study/pilot.html?cb=2) shows a different assignment.
 
 | Pilot number | Task order | PS block order | PR block order |
 |---|---|---|---|
@@ -29,14 +29,14 @@ python3 -m http.server 8000 --bind 127.0.0.1
 |---|---|
 | Color vision example | After selecting **Start** on the welcome page, view a practice dot plate and select **Continue to study**. Practice responses are not saved. |
 | Vision self-report | Two questions ask about known color vision deficiency and normal or corrected-to-normal vision. Both are recorded on a single vision row. |
-| Contrast discrimination | Choose the darker of two green digits, both 8, using the on-screen buttons or arrow keys. Four randomized practice trials give feedback. The 40 measured trials interleave 20 low- and 20 high-contrast trials. Within each contrast, the darker digit appears equally often on each side. Digits are visible for 500 ms and responses remain available after they disappear. Measured trials have no feedback or adaptive adjustment. |
+| Contrast discrimination | Choose the darker of two green digits, both 8, using the on-screen buttons or arrow keys. Four randomized trials include two low- and two high-contrast comparisons. Within each contrast, the darker digit appears equally often on each side. Digits are visible for 500 ms and responses remain available after they disappear. Trials have no feedback or adaptive adjustment. |
 | Problem Solving | Enter and submit a numerical answer while the expression is visible. The app scores it against the item key. |
 | Problem Reconstruction | Select **Show expression**, view it for 500 ms, then see a blank white mask for 300 ms by default. Rebuild the expression by dragging all seven shuffled tiles into slots and submit the ordered sequence. Exact accuracy is computed offline. |
 | Completion | Download the task CSV and open the appropriate Qualtrics background questionnaire. The questionnaire opens in a new tab. |
 
 Both arithmetic tasks default to **24 trials each**, in **three blocks of eight** with one cue condition per block. The assignment determines task order and each task’s block order. Break screens appear before each block and between the two tasks. The app samples items within each cue condition across the three possible positions of the multiplication or division operator and shuffles the selected items within the block. Reusing an assignment reproduces the order of tasks and cues at the same counts. Item selection, presentation order, and reconstruction tile arrangement can vary.
 
-The pilot allows separate PS and PR counts from 1 to 45, a configurable reconstruction mask (0 skips it), and 2–20 measured comparisons per contrast in increments of two. Counts that do not divide evenly by three give extra trials to the earliest blocks in the assigned sequence. Counts below three use only the first one or two cues.
+The pilot allows separate PS and PR counts from 1 to 45 and a configurable reconstruction mask (0 skips it). Counts that do not divide evenly by three give extra trials to the earliest blocks in the assigned sequence. Counts below three use only the first one or two cues.
 
 ### Color vision practice example
 
@@ -74,7 +74,7 @@ If assignment fails, the participant sees an error and the app stops without aut
 
 ## CSV, DataPipe and Qualtrics
 
-The current CSV schema is **`pilot-5`**. A default complete run exports **93 rows** (1 vision, 4 practice, 40 measured contrast, 24 PS and 24 PR). Instruction, break and setup screens are excluded. The completion page provides a CSV download in both modes. If an upload fails or cannot be confirmed, use **Retry upload** on that page. DataPipe acceptance for deferred delivery is reported separately from confirmation that the file was saved.
+The current CSV schema is **`pilot-5`**. A default complete run exports **53 rows** (1 vision, 4 contrast, 24 PS and 24 PR). Instruction, break and setup screens are excluded. The completion page provides a CSV download in both modes. If an upload fails or cannot be confirmed, use **Retry upload** on that page. DataPipe acceptance for deferred delivery is reported separately from confirmation that the file was saved.
 
 Pilot and participant modes use separate DataPipe projects and separate Qualtrics links. Both survey links pass `participant_id`, `session_id` and `study_id` as URL parameters. Configure those names as embedded data in Qualtrics before collecting linked responses. Questionnaire responses are collected in Qualtrics.
 
@@ -97,7 +97,7 @@ Preserve the raw export and run the scorer with a new destination filename:
 python3 score.py raw.csv analysis.csv
 ```
 
-The scorer joins vision responses by `session_id`, drops vision and contrast practice rows, and marks reconstruction correct only when the entire ordered token sequence matches the original expression after whitespace splitting. A complete default session yields **88 analysis rows**. Use the raw stimulus, response and tile order for later error coding.
+The scorer joins vision responses by `session_id`, drops vision rows and any practice rows from older exports, and marks reconstruction correct only when the entire ordered token sequence matches the original expression after whitespace splitting. A complete default session yields **52 analysis rows**. Use the raw stimulus, response and tile order for later error coding.
 
 ## Repository checks
 
