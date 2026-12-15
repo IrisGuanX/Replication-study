@@ -110,7 +110,7 @@ function showPilotSetup() {
         <input id="pilot-question-count" type="number" min="1" max="${arithmeticItems.length}"
                step="1" value="${defaultArithmeticCount}" required>
         <label for="rec-count">Reconstruction trials</label>
-        <input id="rec-count" type="number" min="1" max="45" value="${defaultArithmeticCount}" required>
+        <input id="rec-count" type="number" min="1" max="${reconstructionItems.length}" value="${defaultArithmeticCount}" required>
         <p>The contrast check contains four comparisons.</p>
         <details><summary>Test TBD · Review notes</summary>
           <p>Full run · ${defaultArithmeticCount} solving and ${defaultArithmeticCount} reconstruction trials. Confirm counts, source items, green palette and contrast scoring. No exclusion threshold is applied.</p>
@@ -519,7 +519,8 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
       plans[task] = allocation[task].slice(0, count).map((cue, i) => {
         const size = Math.floor(count / 3) + Number(i < count % 3);
         const groups = shuffle([1,3,5]).map(pos => shuffle(bank.filter(x =>
-          x.cue === cue && ["×","÷"].includes(x.expression.split(" ")[pos]))));
+          x.cue === cue && ["×","÷"].includes(x.expression.split(" ")[pos]))))
+          .sort((a, b) => b.length - a.length);
         const subset = Array.from({length:size}, (_, k) => groups[k % 3].pop());
         return shuffle(subset).map(item => ({...item, block:i+1, number:++number}));
       });
