@@ -36,12 +36,18 @@ function showCuePreview() {
     </section>`;
 }
 
+const code = new URLSearchParams(location.search).get("cb");
+const assignedNumber = /^[1-9][0-9]{0,8}$/.test(code) ? Number(code) : null;
+
 function showPilotSetup() {
   display.innerHTML = `
     <section class="panel">
       <h1>Pilot Setup</h1>
       <p>For research team testing only. This setup page is outside the participant task sequence.</p>
       <form>
+        <label for="allocation">Counterbalance number</label>
+        <input id="allocation" type="number" min="1" max="999999999" value="${assignedNumber ?? 1}" required>
+        <p id="allocation-preview"></p>
         <label for="mask-duration">Visual mask duration (ms)</label>
         <input id="mask-duration" type="number" min="0" max="2147483647"
                step="1" value="${defaultMaskDurationMs}" required>
@@ -66,6 +72,16 @@ function showPilotSetup() {
       </form>
     </section>`;
 
+  const allocation = display.querySelector("#allocation");
+  allocation.oninput = () => {
+    const preview = display.querySelector("#allocation-preview");
+    preview.textContent = "";
+    if (!allocation.validity.valid) return;
+    const a = assignmentFor(allocation.valueAsNumber);
+    preview.textContent = a.order.map(task => (task === "solving" ? "PS" : "PR") +
+      " · " + a[task].map(x => x === "none" ? "mono" : x).join(" → ")).join(" / ");
+  };
+  allocation.oninput();
   display.querySelector("form").addEventListener("submit", (event) => {
     event.preventDefault();
     showWelcome(
@@ -74,11 +90,12 @@ function showPilotSetup() {
       display.querySelector("#pilot-test-upload").checked,
       display.querySelector("#rec-count").valueAsNumber,
       display.querySelector("#pairs").valueAsNumber,
+      allocation.valueAsNumber,
     );
   });
 }
 
-function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount = null, uploadPilotTest = false, recCount = defaultArithmeticCount, pairCount = 20) {
+function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount = null, uploadPilotTest = false, recCount = defaultArithmeticCount, pairCount = 20, allocationNumber = assignedNumber) {
   const isPilot = pilotQuestionCount !== null;
   const qualtricsSurveyUrl = isPilot ? pilotQualtricsSurveyUrl : participantQualtricsSurveyUrl;
   display.innerHTML = `
@@ -92,7 +109,7 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
         <h2 id="welcome-flow-heading">What to expect</h2>
         <ol>
           <li><strong>Vision and contrast</strong> <span>Answer two vision questions, then choose the darker of two digits.</span></li>
-          <li><strong>Arithmetic tasks</strong> <span>Solve problems and reconstruct expressions in a randomly assigned task order.</span></li>
+          <li><strong>Arithmetic tasks</strong> <span>Solve problems and reconstruct expressions in your assigned task order.</span></li>
           <li><strong>Background questionnaire</strong> <span>Finish with a short Qualtrics questionnaire about your background and math coursework.</span></li>
         </ol>
       </section>
@@ -138,7 +155,7 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
           .filterColumns(["session_id", "task", "block", "item_id", "cue", "cue_hex", "baseline_hex", "response_raw", "correct", "rt_ms", "study_id",
             "stimulus", "stimulus_duration_ms", "mask_duration_ms", "shuffled_tokens", "trial_index", "task_order", "solving_order", "reconstruction_order",
             "source_id", "operator_position", "trial_in_task", "phase", "darker_side", "left_hex", "right_hex",
-            "color_deficiency", "corrected_vision", "schema_version"]);
+            "color_deficiency", "corrected_vision", "schema_version", "allocation_number", "balance_slot"]);
 
         const download = document.createElement("a");
         download.textContent = "Download CSV";
@@ -389,14 +406,15 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
       type: ContinuePlugin, data: { heading, message, button, steps },
     });
     const shuffle = xs => jsPsych.randomization.shuffle([...xs]);
-    const order = shuffle(["solving", "reconstruction"]);
+    const allocation = assignmentFor(allocationNumber);
+    const order = allocation.order;
     const plans = {};
     for (const task of order) {
       const solving = task === "solving";
       const bank = solving ? arithmeticItems : reconstructionItems;
       const count = solving ? pilotQuestionCount ?? defaultArithmeticCount : recCount;
       let number = 0;
-      plans[task] = shuffle(Object.keys(cueColors)).slice(0, count).map((cue, i) => {
+      plans[task] = allocation[task].slice(0, count).map((cue, i) => {
         const size = Math.floor(count / 3) + Number(i < count % 3);
         const groups = shuffle([1,3,5]).map(pos => shuffle(bank.filter(x =>
           x.cue === cue && ["×","÷"].includes(x.expression.split(" ")[pos]))));
@@ -405,7 +423,7 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
       });
     }
     const sequence = task => plans[task].map(items => items[0].cue).join(">");
-    jsPsych.data.addProperties({schema_version: "pilot-3", task_order:order.join(">"),
+    jsPsych.data.addProperties({schema_version: "pilot-4", allocation_number: allocationNumber, balance_slot: allocation.slot, task_order:order.join(">"),
       solving_order:sequence("solving"), reconstruction_order:sequence("reconstruction")});
 
     class Vision {
@@ -525,7 +543,17 @@ if (new URLSearchParams(location.search).get("preview") === "cues") {
   if (display.dataset.mode === "pilot") {
     showPilotSetup();
   } else {
-    showWelcome();
+    if (assignedNumber) showWelcome();
+    else {
+      display.innerHTML = `<section class="panel"><h1>Arithmetic Study</h1>
+        <form><label for="number">Enter the number provided by the research team</label>
+        <input id="number" type="number" min="1" max="999999999" required>
+        <div><button>Continue</button></div></form></section>`;
+      display.querySelector("form").onsubmit = event => {
+        event.preventDefault();
+        location.search = "?cb=" + display.querySelector("#number").valueAsNumber;
+      };
+    }
   }
 } else {
   display.textContent = "Could not load jsPsych. Check that the vendor folder is next to index.html.";
