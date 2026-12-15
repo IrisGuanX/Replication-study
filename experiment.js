@@ -1,6 +1,7 @@
 "use strict";
 
 const display = document.querySelector("#experiment");
+const defaultArithmeticCount = 24;
 const stimulusDurationMs = 500;
 const defaultMaskDurationMs = 300;
 const pilotQualtricsSurveyUrl = "https://ufl.qualtrics.com/jfe/form/SV_42Zl4FhErlSmUBg";
@@ -46,14 +47,14 @@ function showPilotSetup() {
                step="1" value="${defaultMaskDurationMs}" required>
         <label for="pilot-question-count">Solving trials</label>
         <input id="pilot-question-count" type="number" min="1" max="${arithmeticItems.length}"
-               step="1" value="3" required>
+               step="1" value="${defaultArithmeticCount}" required>
         <label for="rec-count">Reconstruction trials</label>
-        <input id="rec-count" type="number" min="1" max="45" value="3" required>
+        <input id="rec-count" type="number" min="1" max="45" value="${defaultArithmeticCount}" required>
         <label for="pairs">Measured comparisons per contrast</label>
         <input id="pairs" type="number" min="2" max="20" step="2" value="20" required>
         <p>Four practice comparisons come first.</p>
         <details><summary>Test TBD · Review notes</summary>
-          <p>Full run · 45 solving and 24 reconstruction trials. Confirm counts, source items, green palette and contrast scoring. No exclusion threshold is applied.</p>
+          <p>Full run · ${defaultArithmeticCount} solving and ${defaultArithmeticCount} reconstruction trials. Confirm counts, source items, green palette and contrast scoring. No exclusion threshold is applied.</p>
           <p>Ishihara plates (2 or 4) and scoring await review. Vision questions are currently asked here pending Qualtrics setup.</p>
           <a href="?preview=cues" target="_blank">Compare the three greens</a>
         </details>
@@ -77,7 +78,7 @@ function showPilotSetup() {
   });
 }
 
-function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount = null, uploadPilotTest = false, recCount = 24, pairCount = 20) {
+function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount = null, uploadPilotTest = false, recCount = defaultArithmeticCount, pairCount = 20) {
   const isPilot = pilotQuestionCount !== null;
   const qualtricsSurveyUrl = isPilot ? pilotQualtricsSurveyUrl : participantQualtricsSurveyUrl;
   display.innerHTML = `
@@ -393,7 +394,7 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
     for (const task of order) {
       const solving = task === "solving";
       const bank = solving ? arithmeticItems : reconstructionItems;
-      const count = solving ? pilotQuestionCount ?? bank.length : recCount;
+      const count = solving ? pilotQuestionCount ?? defaultArithmeticCount : recCount;
       let number = 0;
       plans[task] = shuffle(Object.keys(cueColors)).slice(0, count).map((cue, i) => {
         const size = Math.floor(count / 3) + Number(i < count % 3);
