@@ -113,6 +113,6 @@ The balance check verifies the 72-slot schedule and the 100-start forecast. The 
 ## Decisions before participant collection
 
 - Confirm the green palette, measured contrast trial count, and how discrimination will be scored and used in analysis. The pilot applies no automatic exclusion threshold.
-- Confirm the final arithmetic trial counts and reconcile the provisional solving bank against the original item spreadsheet and item rules.
+- **Question bank confirmed.** The current prototype uses the same question bank as the previous prototype. Confirm the final trial counts for Problem Solving and Problem Reconstruction before participant collection.
 - Decide whether to keep vision questions in the experiment or move them into Qualtrics. [vision-qualtrics.txt](vision-qualtrics.txt) is an Advanced TXT import draft. Ishihara plates are pending a choice of source, permission, plate count (two or four), and scoring. Plate-based eligibility screening is not implemented.
 - Verify the participant DataPipe configuration and the Qualtrics identifier linkage before sharing the recruitment URL.
