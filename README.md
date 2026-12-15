@@ -37,6 +37,18 @@ Both arithmetic tasks default to **24 trials each**, in **three blocks of eight*
 
 The pilot allows separate PS and PR counts from 1 to 45, a configurable reconstruction mask (0 skips it), and 2–20 measured comparisons per contrast in increments of two. Counts that do not divide evenly by three give extra trials to the earliest blocks in the assigned sequence. Counts below three use only the first one or two cues.
 
+### Color vision screening example (proposed)
+
+The current pilot collects two vision self-reports. The following mock item illustrates how a separate plate-based screen could appear before the contrast task.
+
+> **What number do you see in the circle of colored dots?**
+>
+> [Display an approved color vision screening plate here.]
+>
+> Enter the number you see, or select **I don’t see a number**.
+
+The mock item has no plate or answer key. Plate selection, display conditions, and scoring are pending. The darker-digit task is a separate contrast discrimination measure.
+
 ### Stimuli and palette
 
 The [solving bank](arithmetic-items.js) and [reconstruction bank](reconstruction-items.js) contain **45 paired expressions**. Each reconstruction variant changes all four operands while retaining the matched solving expression’s operator sequence and cue condition. `source_id` links the pair. In both tasks, emphasis applies to the multiplication or division operator and its two adjacent operands. All other tokens use the baseline green.
