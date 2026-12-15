@@ -111,9 +111,7 @@ function showPilotSetup() {
                step="1" value="${defaultArithmeticCount}" required>
         <label for="rec-count">Reconstruction trials</label>
         <input id="rec-count" type="number" min="1" max="45" value="${defaultArithmeticCount}" required>
-        <label for="pairs">Measured comparisons per contrast</label>
-        <input id="pairs" type="number" min="2" max="20" step="2" value="20" required>
-        <p>Four practice comparisons come first.</p>
+        <p>The contrast check contains four comparisons.</p>
         <details><summary>Test TBD · Review notes</summary>
           <p>Full run · ${defaultArithmeticCount} solving and ${defaultArithmeticCount} reconstruction trials. Confirm counts, source items, green palette and contrast scoring. No exclusion threshold is applied.</p>
           <p>Ishihara plates (2 or 4) and scoring await review. Vision questions are currently asked here pending Qualtrics setup.</p>
@@ -145,7 +143,6 @@ function showPilotSetup() {
       display.querySelector("#pilot-question-count").valueAsNumber,
       display.querySelector("#pilot-test-upload").checked,
       display.querySelector("#rec-count").valueAsNumber,
-      display.querySelector("#pairs").valueAsNumber,
       allocation.valueAsNumber,
     );
   });
@@ -179,7 +176,7 @@ async function participantAssignment() {
   return assignment;
 }
 
-function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount = null, uploadPilotTest = false, recCount = defaultArithmeticCount, pairCount = 20, allocationNumber = null) {
+function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount = null, uploadPilotTest = false, recCount = defaultArithmeticCount, allocationNumber = null) {
   const isPilot = pilotQuestionCount !== null;
   const qualtricsSurveyUrl = isPilot ? pilotQualtricsSurveyUrl : participantQualtricsSurveyUrl;
   display.innerHTML = `
@@ -552,10 +549,10 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
     class Contrast {
       static info = {name:"contrast", version:"1.0.0", parameters:{item:{type:jsPsychModule.ParameterType.OBJECT}}};
       trial(el, {item}) {
-        const {phase, cue, darker_side, trial_in_task, total} = item;
+        const {cue, darker_side, trial_in_task, total} = item;
         const color = side => side === darker_side ? cueColors[cue] : cueColors.none;
         el.innerHTML = `<section class="panel contrast">
-          <small>${phase === "practice" ? "Practice" : "Comparison"} · ${trial_in_task} of ${total}</small>
+          <small>Comparison · ${trial_in_task} of ${total}</small>
           <h1>Which symbol is darker?</h1>
           <div class="choices">${["Left","Right"].map(side => `<button disabled data-side="${side}">
           <span aria-hidden="true" style="color:${color(side)}">8</span>${side}</button>`).join("")}</div>
@@ -565,14 +562,12 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
         let answer, rt, start, expired = false;
         function finish() {
           const correct = answer === darker_side;
-          const done = () => jsPsych.finishTrial({task:"contrast", phase, cue, darker_side,
-            item_id:phase+"-"+trial_in_task, trial_in_task, response_raw:answer, correct, rt_ms:rt,
+          const done = () => jsPsych.finishTrial({task:"contrast", phase:"test", cue, darker_side,
+            item_id:"test-"+trial_in_task, trial_in_task, response_raw:answer, correct, rt_ms:rt,
             stimulus:"8 8", stimulus_duration_ms:stimulusDurationMs, cue_hex:cueColors[cue],
             baseline_hex:cueColors.none, left_hex:color("Left"), right_hex:color("Right")});
-          if (phase === "practice") {
-            el.querySelector("p").textContent = correct ? "Correct" : "The darker digit was on the " + darker_side.toLowerCase() + ".";
-          } else el.querySelector("p").textContent = "";
-          jsPsych.pluginAPI.setTimeout(done, phase === "practice" ? 750 : 300);
+          el.querySelector("p").textContent = "";
+          jsPsych.pluginAPI.setTimeout(done, 300);
         }
         function choose(side) {
           if (answer) return;
@@ -596,11 +591,12 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
         });
       }
     }
-    function comparisons(n, phase) {
-      const pairs = ["low","high"].flatMap(cue => Array.from({length:n}, (_,i) =>
-        ({cue, darker_side:i%2 ? "Left" : "Right"})));
-      return shuffle(pairs).map((pair,i) => ({type:Contrast, item:{...pair, phase, trial_in_task:i+1, total:pairs.length}}));
-    }
+    const contrastPairs = ["low", "high"].flatMap(cue =>
+      ["Left", "Right"].map(darker_side => ({cue, darker_side})));
+    const contrastTrials = shuffle(contrastPairs).map((pair, i) => ({
+      type: Contrast,
+      item: {...pair, trial_in_task: i + 1, total: contrastPairs.length},
+    }));
     const taskBlocks = (task, type) => plans[task].flatMap((items, i) => [
       screen(task === "solving" ? "Problem Solving" : "Problem Reconstruction",
         `Block ${i+1} of ${plans[task].length} · ${items.length} trial(s). Take a break if needed.`, "Start block"),
@@ -632,9 +628,8 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
     };
     const tasks = { solving, reconstruction };
     const timeline = [{type: Vision}, screen("Which symbol is darker?",
-      "Two green 8s will appear for half a second. Select Left or Right, or use the arrow keys. You’ll get feedback on four practice trials. Then complete " + pairCount * 2 + " comparisons.", "Start practice"),
-      ...comparisons(2, "practice"), screen("Ready for the comparisons?", "Choose the darker 8 as quickly and accurately as you can. There will be no feedback.", "Start comparisons"),
-      ...comparisons(pairCount, "test"), tasks[order[0]], shortBreak, tasks[order[1]]];
+      "Two green 8s will appear for half a second. Choose the darker 8 using the buttons or arrow keys. You’ll complete " + contrastTrials.length + " comparisons.", "Start comparisons"),
+      ...contrastTrials, tasks[order[0]], shortBreak, tasks[order[1]]];
     jsPsych.run(timeline);
   }
 }
