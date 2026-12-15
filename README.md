@@ -43,11 +43,11 @@ The current pilot collects two vision self-reports. The following mock item illu
 
 > **What number do you see in the circle of colored dots?**
 >
-> [Display an approved color vision screening plate here.]
+> [Try the pilot example](https://irisguanx.github.io/Replication-study/pilot.html?preview=vision) · [Try the participant example](https://irisguanx.github.io/Replication-study/?preview=vision)
 >
 > Enter the number you see, or select **I don’t see a number**.
 
-The mock item has no plate or answer key. Plate selection, display conditions, and scoring are pending. The darker-digit task is a separate contrast discrimination measure.
+The interactive example uses a made-up dot plate and provides practice feedback without saving responses or requesting a condition. Selection, display conditions, and scoring for an actual screening plate are pending. The darker-digit task is a separate contrast discrimination measure.
 
 ### Stimuli and palette
 
