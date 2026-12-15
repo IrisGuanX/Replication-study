@@ -1,0 +1,209 @@
+:root {
+  color-scheme: light;
+  font: 18px/1.5 system-ui, sans-serif;
+  color: #162637;
+  background: #f3f6fa;
+}
+
+body { margin: 0; }
+
+#experiment, .jspsych-content-wrapper {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+
+.jspsych-content {
+  box-sizing: border-box;
+  width: min(100%, 36rem);
+  padding: 1.25rem;
+  text-align: center;
+}
+
+.jspsych-content-wrapper { width: 100%; }
+
+#experiment > .panel {
+  max-width: 29rem;
+  margin: 1.25rem;
+  text-align: center;
+}
+
+.panel {
+  padding: clamp(1rem, 5vw, 2.5rem);
+  background: white;
+  border: 1px solid #d8e0ea;
+  border-radius: 1rem;
+}
+
+#experiment > .welcome-panel {
+  box-sizing: border-box;
+  width: min(calc(100% - 2rem), 43rem);
+  max-width: none;
+  margin: 1rem;
+  padding: clamp(1.25rem, 5vw, 3.15rem);
+  text-align: left;
+  box-shadow: 0 1rem 3rem rgb(22 38 55 / .06);
+}
+
+.welcome-intro h1 {
+  margin: 0 0 1rem;
+  font: 600 clamp(2rem, 4vw, 3rem)/1.08 Georgia, serif;
+  letter-spacing: -.035em;
+}
+
+.welcome-intro p {
+  max-width: 56ch;
+  margin: 0 0 .85rem;
+  color: #3e5267;
+}
+
+.welcome-flow {
+  margin-top: 1.45rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid #d8e0ea;
+}
+
+.welcome-flow h2 {
+  margin: 0 0 .65rem;
+  font-size: 1.1rem;
+}
+
+.welcome-flow ol {
+  margin: 0;
+  padding-inline-start: 1.3rem;
+  font-size: .9rem;
+}
+
+.welcome-flow li {
+  padding-inline-start: .2rem;
+}
+
+.welcome-flow li + li { margin-top: .65rem; }
+.welcome-flow li::marker { color: #164b77; font-weight: 700; }
+.welcome-flow span { display: block; margin-top: .1rem; color: #3e5267; }
+.welcome-start { margin-top: 1.35rem; min-width: 7rem; }
+
+h1 { margin-top: 0; font-size: 1.55rem; }
+.instruction-panel {
+  text-align: left;
+  padding: clamp(1.15rem, 5vw, 2.75rem);
+  box-shadow: 0 1rem 3rem rgb(22 38 55 / .06);
+}
+
+.instruction-panel h1 {
+  margin: 0 0 .45rem;
+  font: 600 clamp(1.8rem, 4.5vw, 2.5rem)/1.1 Georgia, serif;
+  letter-spacing: -.025em;
+}
+
+.instruction-panel .screen-description {
+  margin: 0;
+  color: #3e5267;
+}
+
+.instruction-steps {
+  margin: 1.25rem 0 0;
+  padding: .1rem 1rem .1rem 2.3rem;
+  border-radius: .65rem;
+  background: #f3f6fa;
+}
+
+.instruction-steps li { padding-block: .7rem; }
+.instruction-steps li + li { border-top: 1px solid #d8e0ea; }
+.instruction-steps li::marker { color: #164b77; font-weight: 700; }
+.instruction-steps p { margin: .18rem 0 0; color: #3e5267; }
+.instruction-panel button { min-width: 7rem; }
+
+.question-progress {
+  margin: 0 0 .5rem;
+  color: #53657a;
+  font-size: .9rem;
+}
+
+.session-reference {
+  color: #53657a;
+  font-size: .8rem;
+  overflow-wrap: anywhere;
+}
+
+.cue-preview figure { margin: 1rem 0; }
+.cue-preview figcaption { margin-bottom: .3rem; }
+
+form label { display: block; margin-bottom: .35rem; }
+input, button { font: inherit; }
+
+input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: .55rem .7rem;
+  border: 1px solid #75869a;
+  border-radius: .45rem;
+}
+
+input[type="number"] { width: 8rem; }
+#pilot-question-count { margin-bottom: .25rem; }
+label[for="pilot-question-count"] { margin-top: .8rem; }
+.pilot-upload-option {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: .45rem;
+  margin-top: .8rem;
+}
+.pilot-upload-option input { width: auto; margin: 0; }
+
+button {
+  padding: .55rem .95rem;
+  margin-top: 1rem;
+  background: #164b77;
+  color: white;
+  border: 0;
+  border-radius: .45rem;
+  cursor: pointer;
+}
+
+:focus-visible { outline: 3px solid #367eb9; outline-offset: 3px; }
+
+.stimulus {
+  font: 600 clamp(1.6rem, 8vw, 3rem)/1.3 ui-monospace, monospace;
+  white-space: pre;
+}
+
+.white-mask {
+  width: min(100%, 20rem);
+  aspect-ratio: 360 / 64;
+  margin: auto;
+  background: #fff;
+}
+
+button:disabled { opacity: .5; cursor: default; }
+
+.tile-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(.15rem, 1vw, .4rem);
+  max-width: 21rem;
+  margin: 1rem auto;
+  padding: 0;
+  list-style: none;
+}
+
+.tile-home, .answer-slot {
+  display: grid;
+  min-height: 2.4rem;
+  border-radius: .3rem;
+}
+
+.answer-slot {
+  border: 1px dashed #75869a;
+  background: #f3f6fa;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  background: #e8eff7;
+  border-radius: .3rem;
+  cursor: grab;
+  user-select: none;
+}
