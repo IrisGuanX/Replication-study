@@ -192,7 +192,7 @@ function showWelcome(maskDurationMs = defaultMaskDurationMs, pilotQuestionCount 
       <section class="welcome-flow" aria-labelledby="welcome-flow-heading">
         <h2 id="welcome-flow-heading">What to expect</h2>
         <ol>
-          <li><strong>Vision and contrast</strong> <span>Try a color vision example, answer two vision questions, then choose the darker of two digits.</span></li>
+          <li><strong>Vision and contrast</strong> <span>Complete a brief vision and contrast check.</span></li>
           <li><strong>Arithmetic tasks</strong> <span>Solve problems and reconstruct expressions in your assigned task order.</span></li>
           <li><strong>Background questionnaire</strong> <span>Finish with a short Qualtrics questionnaire about your background and math coursework.</span></li>
         </ol>
