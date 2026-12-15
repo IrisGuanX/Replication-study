@@ -8,7 +8,7 @@ This browser-based jsPsych 8.3.0 pilot examines how visual emphasis on multiplic
 |---|---|---|
 | [Pilot setup](https://irisguanx.github.io/Replication-study/pilot.html) | Research team and reviewer walkthroughs | Choose a counterbalance number manually. Download a CSV at the end. Upload to the pilot DataPipe project is opt-in and off by default. |
 | [Palette preview](https://irisguanx.github.io/Replication-study/pilot.html?preview=cues) | Compare the three greens on the same expression | Opens a standalone preview. |
-| [Participant study](https://irisguanx.github.io/Replication-study/) | Single shared recruitment URL | **Start** requests a condition from the participant DataPipe project. Completing the tasks automatically attempts an upload to that project. |
+| [Participant study](https://irisguanx.github.io/Replication-study/) | Single shared recruitment URL | **Continue to study** on the color vision example requests a condition from the participant DataPipe project. Completing the tasks automatically attempts an upload to that project. |
 
 For a short walkthrough, open [Pilot 1](https://irisguanx.github.io/Replication-study/pilot.html?cb=1), set **Solving trials** and **Reconstruction trials** to **3**, set **Measured comparisons per contrast** to **2**, and leave the upload checkbox clear. This gives one trial per cue in each arithmetic task, four practice comparisons, and four measured comparisons. [Pilot 2](https://irisguanx.github.io/Replication-study/pilot.html?cb=2) shows a different assignment.
 
@@ -27,6 +27,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 | Stage | Default flow |
 |---|---|
+| Color vision example | After selecting **Start** on the welcome page, view a practice dot plate and select **Continue to study**. Practice responses are not saved. |
 | Vision self-report | Two questions ask about known color vision deficiency and normal or corrected-to-normal vision. Both are recorded on a single vision row. |
 | Contrast discrimination | Choose the darker of two green digits, both 8, using the on-screen buttons or arrow keys. Four randomized practice trials give feedback. The 40 measured trials interleave 20 low- and 20 high-contrast trials. Within each contrast, the darker digit appears equally often on each side. Digits are visible for 500 ms and responses remain available after they disappear. Measured trials have no feedback or adaptive adjustment. |
 | Problem Solving | Enter and submit a numerical answer while the expression is visible. The app scores it against the item key. |
@@ -37,9 +38,9 @@ Both arithmetic tasks default to **24 trials each**, in **three blocks of eight*
 
 The pilot allows separate PS and PR counts from 1 to 45, a configurable reconstruction mask (0 skips it), and 2–20 measured comparisons per contrast in increments of two. Counts that do not divide evenly by three give extra trials to the earliest blocks in the assigned sequence. Counts below three use only the first one or two cues.
 
-### Color vision screening example (proposed)
+### Color vision practice example
 
-The current pilot collects two vision self-reports. The following mock item illustrates how a separate plate-based screen could appear before the contrast task.
+Both entry pages show this practice example after the welcome page and before the vision self-reports and contrast task.
 
 > **What number do you see in the circle of colored dots?**
 >
@@ -64,7 +65,7 @@ The nominal targets use a* = −22 and b* = 18. Actual display output has yet to
 ## Assignment and recruitment
 
 1. In [DataPipe admin](https://pipe.jspsych.org/admin), open the **participant** experiment, enable condition assignment, and set **72 conditions**. Save and verify the setting before recruitment. Also verify data acceptance, storage and CSV validation separately. The app cannot detect a configured count below 72.
-2. Share the same [participant study link](https://irisguanx.github.io/Replication-study/) with everyone. Opening the welcome page requests no condition. On **Start**, DataPipe returns a zero-based condition (0–71). The app adds one and computes the corresponding schedule with [counterbalance.js](counterbalance.js). [assignments.csv](assignments.csv) is the reference table. The participant entry ignores `cb` overrides. Pilot assignments are manual even when pilot uploads are enabled.
+2. Share the same [participant study link](https://irisguanx.github.io/Replication-study/) with everyone. Opening the welcome page and viewing the example consume no condition. On **Continue to study**, DataPipe returns a zero-based condition (0–71). The app adds one and computes the corresponding schedule with [counterbalance.js](counterbalance.js). [assignments.csv](assignments.csv) is the reference table. The participant entry ignores `cb` overrides. Pilot assignments are manual even when pilot uploads are enabled.
 3. Keep the condition count fixed during collection. Each aligned group of six slots contains three PS-first and three PR-first assignments and all six cue orders for each task. The 72-slot cycle crosses both task orders with all six PS and all six PR cue orders.
 
 The [100-start forecast](plan-100.csv) assumes the first condition is 0 and each start requests one new assignment. After 72 starts, slots 1–28 repeat. The forecast gives **50 PS-first and 50 PR-first starts**, with each cue order appearing **16 or 17 times per task**. Recruitment has no automatic cutoff. Track unique completed participants and observed order counts separately. Earlier requests, dropped sessions and fresh starts can change the realized distribution. A condition request can consume a slot even if the run never finishes or the response is lost. Disabling and re-enabling assignment does not reset the DataPipe counter.
