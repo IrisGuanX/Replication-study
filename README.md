@@ -36,7 +36,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Both arithmetic tasks default to **24 trials each**, in **three blocks of eight** with one cue condition per block. The assignment determines task order and each task’s block order. Break screens appear before each block and between the two tasks. The app samples items within each cue condition across the three possible positions of the multiplication or division operator and shuffles the selected items within the block. Reusing an assignment reproduces the order of tasks and cues at the same counts. Item selection, presentation order, and reconstruction tile arrangement can vary.
 
-The pilot allows separate PS and PR counts from 1 to 45 and a configurable reconstruction mask (0 skips it). Counts that do not divide evenly by three give extra trials to the earliest blocks in the assigned sequence. Counts below three use only the first one or two cues.
+The pilot allows separate PS and PR counts from 1 to 24 and a configurable reconstruction mask (0 skips it). Counts that do not divide evenly by three give extra trials to the earliest blocks in the assigned sequence. Counts below three use only the first one or two cues.
 
 ### Color vision practice example
 
@@ -52,7 +52,7 @@ The interactive example uses a made-up dot plate and provides practice feedback 
 
 ### Stimuli and palette
 
-The current prototype stores **45 candidate expressions per task** in the [solving bank](arithmetic-items.js) and [reconstruction bank](reconstruction-items.js), for 45 matched pairs. A default run samples **24 expressions per task** from these banks. Each reconstruction variant changes all four operands while retaining the matched solving expression’s operator sequence and cue condition. `source_id` links the pair. In both tasks, emphasis applies to the multiplication or division operator and its two adjacent operands. All other tokens use the baseline green.
+**Question bank TBD.** The prototype uses **24 provisional expressions per task**, with eight per cue condition. The [solving bank](arithmetic-items.js) and [reconstruction bank](reconstruction-items.js) form 24 matched pairs. A default run presents all 24 expressions for each task. Each reconstruction variant changes all four operands while retaining the matched solving expression’s operator sequence and cue condition. `source_id` links the pair. In both tasks, emphasis applies to the multiplication or division operator and its two adjacent operands. All other tokens use the baseline green.
 
 | Condition | Code | sRGB | Nominal L* | Nominal ΔE76 from baseline |
 |---|---|---|---:|---:|
@@ -108,12 +108,12 @@ node verify-balance.js
 python3 verify-items.py
 ```
 
-The balance check verifies the 72-slot schedule and the 100-start forecast. The item check verifies the 45 aligned pairs, the 90 distinct expressions, and their answer keys. Both entry pages load the bundled jsPsych library from `vendor/`. The task implementation, styles and scoring are in [experiment.js](experiment.js), [style.css](style.css) and [score.py](score.py).
+The balance check verifies the 72-slot schedule and the 100-start forecast. The item check verifies the 24 aligned pairs, the 48 distinct expressions, and their answer keys. Both entry pages load the bundled jsPsych library from `vendor/`. The task implementation, styles and scoring are in [experiment.js](experiment.js), [style.css](style.css) and [score.py](score.py).
 
 ## Decisions before participant collection
 
 - Confirm the green palette, measured contrast trial count, and how discrimination will be scored and used in analysis. The pilot applies no automatic exclusion threshold.
-- Obtain the original study’s question bank. Use ChatGPT to draft an **isomorphic item set** based on the original items, then verify that each draft preserves the relevant arithmetic structure and follows the item rules. The current prototype uses the same question bank as the previous prototype.
+- Obtain the original study’s question bank. Use ChatGPT to draft an **isomorphic item set** based on the original items, then verify that each draft preserves the relevant arithmetic structure and follows the item rules. The prototype uses a subset of the previous item set pending final item selection.
 - Confirm the final trial counts for Problem Solving and Problem Reconstruction.
 - Decide whether to keep vision questions in the experiment or move them into Qualtrics. [vision-qualtrics.txt](vision-qualtrics.txt) is an Advanced TXT import draft. Ishihara plates are pending a choice of source, permission, plate count (two or four), and scoring. Plate-based eligibility screening is not implemented.
 - Verify the participant DataPipe configuration and the Qualtrics identifier linkage before sharing the recruitment URL.
