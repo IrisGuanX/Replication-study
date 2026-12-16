@@ -114,6 +114,6 @@ The balance check verifies the 72-slot schedule and the 100-start forecast. The 
 
 - Confirm the green palette, measured contrast trial count, and how discrimination will be scored and used in analysis. The pilot applies no automatic exclusion threshold.
 - Obtain the original study’s question bank. Use ChatGPT to draft an **isomorphic item set** based on the original items, then verify that each draft preserves the relevant arithmetic structure and follows the item rules. The prototype uses a subset of the previous item set pending final item selection.
-- Confirm the final trial counts for Problem Solving and Problem Reconstruction.
+- **Question count TBD.** The pilot currently includes 27 questions per task (27 for Problem Solving and 27 for Problem Reconstruction).
 - Decide whether to keep vision questions in the experiment or move them into Qualtrics. [vision-qualtrics.txt](vision-qualtrics.txt) is an Advanced TXT import draft. Ishihara plates are pending a choice of source, permission, plate count (two or four), and scoring. Plate-based eligibility screening is not implemented.
 - Verify the participant DataPipe configuration and the Qualtrics identifier linkage before sharing the recruitment URL.
