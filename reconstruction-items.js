@@ -1,6 +1,7 @@
 const reconstructionItems = [
   {"id": "rec-01", "source_id": "arith-01", "expression": "6 × 3 − 4 + 5", "cue": "none", "answer": 19},
   {"id": "rec-02", "source_id": "arith-02", "expression": "6 ÷ 3 − 5 + 8", "cue": "none", "answer": 5},
+  {"id": "rec-03", "source_id": "arith-03", "expression": "8 × 3 + 9 − 4", "cue": "none", "answer": 29},
   {"id": "rec-06", "source_id": "arith-06", "expression": "2 + 8 ÷ 4 − 3", "cue": "none", "answer": 1},
   {"id": "rec-07", "source_id": "arith-07", "expression": "2 + 5 × 7 − 4", "cue": "none", "answer": 33},
   {"id": "rec-08", "source_id": "arith-08", "expression": "1 + 9 ÷ 3 − 2", "cue": "none", "answer": 2},
@@ -12,6 +13,7 @@ const reconstructionItems = [
   {"id": "rec-18", "source_id": "arith-18", "expression": "8 ÷ 4 − 2 + 7", "cue": "low", "answer": 7},
   {"id": "rec-21", "source_id": "arith-21", "expression": "3 + 6 × 2 − 5", "cue": "low", "answer": 10},
   {"id": "rec-22", "source_id": "arith-22", "expression": "5 + 9 ÷ 3 − 4", "cue": "low", "answer": 4},
+  {"id": "rec-23", "source_id": "arith-23", "expression": "9 − 2 × 5 + 4", "cue": "low", "answer": 3},
   {"id": "rec-26", "source_id": "arith-26", "expression": "7 + 4 − 8 ÷ 2", "cue": "low", "answer": 7},
   {"id": "rec-27", "source_id": "arith-27", "expression": "6 − 3 + 7 × 5", "cue": "low", "answer": 38},
   {"id": "rec-28", "source_id": "arith-28", "expression": "4 − 2 + 9 ÷ 3", "cue": "low", "answer": 5},
@@ -23,4 +25,5 @@ const reconstructionItems = [
   {"id": "rec-38", "source_id": "arith-38", "expression": "8 + 9 ÷ 3 − 2", "cue": "high", "answer": 9},
   {"id": "rec-41", "source_id": "arith-41", "expression": "9 − 2 + 7 × 3", "cue": "high", "answer": 28},
   {"id": "rec-42", "source_id": "arith-42", "expression": "7 + 9 − 4 ÷ 2", "cue": "high", "answer": 14},
+  {"id": "rec-43", "source_id": "arith-43", "expression": "2 − 3 + 8 × 4", "cue": "high", "answer": 31},
 ];

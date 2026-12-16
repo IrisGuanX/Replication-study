@@ -4,6 +4,7 @@
 const arithmeticItems = [
   { id: "arith-01", expression: "3 × 7 − 5 + 2", cue: "none", answer: 18 },
   { id: "arith-02", expression: "4 ÷ 2 − 1 + 5", cue: "none", answer: 6 },
+  { id: "arith-03", expression: "7 × 4 + 8 − 6", cue: "none", answer: 30 },
   { id: "arith-06", expression: "6 + 9 ÷ 3 − 7", cue: "none", answer: 2 },
   { id: "arith-07", expression: "9 + 7 × 4 − 5", cue: "none", answer: 32 },
   { id: "arith-08", expression: "8 + 4 ÷ 2 − 9", cue: "none", answer: 1 },
@@ -15,6 +16,7 @@ const arithmeticItems = [
   { id: "arith-18", expression: "6 ÷ 3 − 1 + 5", cue: "low", answer: 6 },
   { id: "arith-21", expression: "1 + 3 × 5 − 7", cue: "low", answer: 9 },
   { id: "arith-22", expression: "7 + 4 ÷ 2 − 6", cue: "low", answer: 3 },
+  { id: "arith-23", expression: "7 − 3 × 2 + 1", cue: "low", answer: 2 },
   { id: "arith-26", expression: "4 + 7 − 9 ÷ 3", cue: "low", answer: 8 },
   { id: "arith-27", expression: "3 − 2 + 9 × 4", cue: "low", answer: 37 },
   { id: "arith-28", expression: "3 − 1 + 8 ÷ 2", cue: "low", answer: 6 },
@@ -26,4 +28,5 @@ const arithmeticItems = [
   { id: "arith-38", expression: "9 + 8 ÷ 2 − 1", cue: "high", answer: 12 },
   { id: "arith-41", expression: "8 − 3 + 4 × 6", cue: "high", answer: 29 },
   { id: "arith-42", expression: "8 + 7 − 6 ÷ 3", cue: "high", answer: 13 },
+  { id: "arith-43", expression: "4 − 1 + 9 × 3", cue: "high", answer: 30 },
 ];

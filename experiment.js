@@ -1,7 +1,7 @@
 "use strict";
 
 const display = document.querySelector("#experiment");
-const defaultArithmeticCount = 24;
+const defaultArithmeticCount = 27;
 const stimulusDurationMs = 500;
 const defaultMaskDurationMs = 300;
 const pilotQualtricsSurveyUrl = "https://ufl.qualtrics.com/jfe/form/SV_42Zl4FhErlSmUBg";

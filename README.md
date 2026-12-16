@@ -34,9 +34,9 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | Problem Reconstruction | Select **Show expression**, view it for 500 ms, then see a blank white mask for 300 ms by default. Rebuild the expression by dragging all seven shuffled tiles into slots and submit the ordered sequence. Exact accuracy is computed offline. |
 | Completion | Download the task CSV and open the appropriate Qualtrics background questionnaire. The questionnaire opens in a new tab. |
 
-Both arithmetic tasks default to **24 trials each**, in **three blocks of eight** with one cue condition per block. The assignment determines task order and each task’s block order. Break screens appear before each block and between the two tasks. The app samples items within each cue condition across the three possible positions of the multiplication or division operator and shuffles the selected items within the block. Reusing an assignment reproduces the order of tasks and cues at the same counts. Item selection, presentation order, and reconstruction tile arrangement can vary.
+Both arithmetic tasks default to **27 trials each**, in **three blocks of nine** with one cue condition per block. The assignment determines task order and each task’s block order. Break screens appear before each block and between the two tasks. The app samples items within each cue condition across the three possible positions of the multiplication or division operator and shuffles the selected items within the block. Reusing an assignment reproduces the order of tasks and cues at the same counts. Item selection, presentation order, and reconstruction tile arrangement can vary.
 
-The pilot allows separate PS and PR counts from 1 to 24 and a configurable reconstruction mask (0 skips it). Counts that do not divide evenly by three give extra trials to the earliest blocks in the assigned sequence. Counts below three use only the first one or two cues.
+The pilot allows separate PS and PR counts from 1 to 27 and a configurable reconstruction mask (0 skips it). Counts that do not divide evenly by three give extra trials to the earliest blocks in the assigned sequence. Counts below three use only the first one or two cues.
 
 ### Color vision practice example
 
@@ -52,7 +52,7 @@ The interactive example uses a made-up dot plate and provides practice feedback 
 
 ### Stimuli and palette
 
-**Question bank TBD.** The prototype uses **24 provisional expressions per task**, with eight per cue condition. The [solving bank](arithmetic-items.js) and [reconstruction bank](reconstruction-items.js) form 24 matched pairs. A default run presents all 24 expressions for each task. Each reconstruction variant changes all four operands while retaining the matched solving expression’s operator sequence and cue condition. `source_id` links the pair. In both tasks, emphasis applies to the multiplication or division operator and its two adjacent operands. All other tokens use the baseline green.
+**Question bank TBD.** The prototype uses **27 provisional expressions per task**, with nine per cue condition. The [solving bank](arithmetic-items.js) and [reconstruction bank](reconstruction-items.js) form 27 matched pairs. A default run presents all 27 expressions for each task. Each reconstruction variant changes all four operands while retaining the matched solving expression’s operator sequence and cue condition. `source_id` links the pair. In both tasks, emphasis applies to the multiplication or division operator and its two adjacent operands. All other tokens use the baseline green.
 
 | Condition | Code | sRGB | Nominal L* | Nominal ΔE76 from baseline |
 |---|---|---|---:|---:|
@@ -74,7 +74,7 @@ If assignment fails, the participant sees an error and the app stops without aut
 
 ## CSV, DataPipe and Qualtrics
 
-The current CSV schema is **`pilot-5`**. A default complete run exports **53 rows** (1 vision, 4 contrast, 24 PS and 24 PR). Instruction, break and setup screens are excluded. The completion page provides a CSV download in both modes. If an upload fails or cannot be confirmed, use **Retry upload** on that page. DataPipe acceptance for deferred delivery is reported separately from confirmation that the file was saved.
+The current CSV schema is **`pilot-5`**. A default complete run exports **59 rows** (1 vision, 4 contrast, 27 PS and 27 PR). Instruction, break and setup screens are excluded. The completion page provides a CSV download in both modes. If an upload fails or cannot be confirmed, use **Retry upload** on that page. DataPipe acceptance for deferred delivery is reported separately from confirmation that the file was saved.
 
 Pilot and participant modes use separate DataPipe projects and separate Qualtrics links. Both survey links pass `participant_id`, `session_id` and `study_id` as URL parameters. Configure those names as embedded data in Qualtrics before collecting linked responses. Questionnaire responses are collected in Qualtrics.
 
@@ -108,7 +108,7 @@ node verify-balance.js
 python3 verify-items.py
 ```
 
-The balance check verifies the 72-slot schedule and the 100-start forecast. The item check verifies the 24 aligned pairs, the 48 distinct expressions, and their answer keys. Both entry pages load the bundled jsPsych library from `vendor/`. The task implementation, styles and scoring are in [experiment.js](experiment.js), [style.css](style.css) and [score.py](score.py).
+The balance check verifies the 72-slot schedule and the 100-start forecast. The item check verifies the 27 aligned pairs, the 54 distinct expressions, and their answer keys. Both entry pages load the bundled jsPsych library from `vendor/`. The task implementation, styles and scoring are in [experiment.js](experiment.js), [style.css](style.css) and [score.py](score.py).
 
 ## Decisions before participant collection
 
