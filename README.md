@@ -27,12 +27,10 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 | Stage | Default flow |
 |---|---|
-| Color vision example | After selecting **Start** on the welcome page, view a practice dot plate and select **Continue to study**. Practice responses are not saved. |
-| Vision self-report | Two questions ask about known color vision deficiency and normal or corrected-to-normal vision. Both are recorded on a single vision row. |
-| Contrast discrimination | Choose the darker of two green digits, both 8, using the on-screen buttons or arrow keys. Four randomized trials include two low- and two high-contrast comparisons. Within each contrast, the darker digit appears equally often on each side. Digits are visible for 500 ms and responses remain available after they disappear. Trials have no feedback or adaptive adjustment. |
+| **Vision Screening** | **1. Color vision practice** — After selecting **Start** on the welcome page, view a practice dot plate and select **Continue to study**. Practice responses are not saved.<br><br>**2. Vision self-report** — Two questions ask about known color vision deficiency and normal or corrected-to-normal vision. Both are recorded on a single vision row.<br><br>**3. Contrast discrimination task** — Choose the darker of two green digits, both 8, using the on-screen buttons or arrow keys. Four randomized trials include two low- and two high-contrast comparisons. Within each contrast, the darker digit appears equally often on each side. Digits are visible for 500 ms and responses remain available after they disappear. Trials have no feedback or adaptive adjustment. |
 | Problem Solving | Enter and submit a numerical answer while the expression is visible. The app scores it against the item key. |
 | Problem Reconstruction | Select **Show expression**, view it for 500 ms, then see a blank white mask for 300 ms by default. Rebuild the expression by dragging all seven shuffled tiles into slots and submit the ordered sequence. Exact accuracy is computed offline. |
-| Completion | Download the task CSV and open the appropriate Qualtrics background questionnaire. The questionnaire opens in a new tab. |
+| Background Questionnaire | Download the task CSV and open the appropriate Qualtrics background questionnaire. The questionnaire opens in a new tab. |
 
 Both arithmetic tasks default to **27 trials each**, in **three blocks of nine** with one cue condition per block. The assignment determines task order and each task’s block order. Break screens appear before each block and between the two tasks. The app samples items within each cue condition across the three possible positions of the multiplication or division operator and shuffles the selected items within the block. Reusing an assignment reproduces the order of tasks and cues at the same counts. Item selection, presentation order, and reconstruction tile arrangement can vary.
 
