@@ -48,9 +48,13 @@ In both versions of the study, the color vision check is the first step of Visio
 
 The pilot uses a custom dot plate and gives immediate feedback. The app does not save the response or use it to determine eligibility. The screening plate, display conditions and scoring criteria have yet to be finalized. Neither preview link requests a DataPipe condition.
 
-### Stimuli and palette
+### Question Bank
 
-**Question bank TBD.** The prototype uses **27 provisional expressions per task**, with nine per cue condition. The [solving bank](arithmetic-items.js) and [reconstruction bank](reconstruction-items.js) form 27 matched pairs. A default run presents all 27 expressions for each task. Each reconstruction variant changes all four operands while retaining the matched solving expression’s operator sequence and cue condition. `source_id` links the pair. In both tasks, emphasis applies to the multiplication or division operator and its two adjacent operands. All other tokens use the baseline green.
+**Final item selection is pending.** The prototype uses **27 provisional expressions per task**, with nine per cue condition. The [solving bank](arithmetic-items.js) and [reconstruction bank](reconstruction-items.js) form 27 matched pairs. A default run presents all 27 expressions for each task. Each reconstruction variant changes all four operands while retaining the matched solving expression’s operator sequence and cue condition. `source_id` links the pair.
+
+### Color Cues
+
+In the monochromatic condition, all symbols use the baseline green. In the low- and high-contrast conditions, the multiplication or division operator and its two adjacent operands appear in a darker green. All other symbols retain the baseline green. This rule applies to both tasks.
 
 | Condition | Code | sRGB | Nominal L* | Nominal ΔE76 from baseline |
 |---|---|---|---:|---:|
